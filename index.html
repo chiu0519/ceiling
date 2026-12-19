@@ -1027,7 +1027,7 @@ details[open]>summary{margin-bottom:8px}
 
 <div class="card">
 <h2>牆面（單位：公分）</h2>
-<div class="note" style="margin:0 0 10px">每道牆輸入長度與高度（地板到樓板），有門窗就加開口。圖中藍線是立柱、粗線是補強立柱、綠色虛線是加強橫柱、橘框是開口。</div>
+<div class="note" style="margin:0 0 10px">每道牆輸入長度與高度（地板到樓板），有門窗就加開口。圖中深色線是板縫立柱、藍線是中間立柱、粗線是補強立柱、綠色虛線是加強橫柱、橘框是開口。</div>
 <div id="walls"></div>
 <button id="add" class="dash" style="width:100%;padding:11px;font-size:15px">＋ 新增牆面</button>
 </div>
@@ -1036,7 +1036,7 @@ details[open]>summary{margin-bottom:8px}
 <h2>基本設定</h2>
 <div class="grid">
 <label>加強橫柱每隔高度 (cm)<input id="cbs" type="number" inputmode="decimal" value="122"></label>
-<label>立柱間距 (cm)<select id="sp"><option>30</option><option selected>40</option><option>45</option><option>60</option></select></label>
+<label>立柱排法（依板寬分）<select id="sp"><option value="q">每片 4 等分（30.5、61、91.5、122）</option><option value="t" selected>每片 3 等分（40.5、81.5、122）</option><option value="h">每片 2 等分（61、122）</option></select></label>
 <label>封板<select id="faces"><option value="2" selected>雙面</option><option value="1">單面</option></select></label>
 <label>每面層數<select id="layers"><option value="1" selected>單層</option><option value="2">雙層</option></select></label>
 <label>板材規格<select id="bp"><option value="91x182">3×6 尺（91×182）</option><option value="91x244">3×8 尺（91×244）</option><option value="122x244" selected>4×8 尺（122×244）</option><option value="c">自訂</option></select></label>
@@ -1146,7 +1146,7 @@ function elev(w,pos){
   pos.forEach(p=>{
     const o=w.ops.find(o=>p.x>o.x+E&&p.x<o.x+o.w-E);
     const ln=(y1,y2,c,sw)=>`<line x1="${p.x}" x2="${p.x}" y1="${y1}" y2="${y2}" stroke="${c}" stroke-width="${sw}" vector-effect="non-scaling-stroke"/>`;
-    if(!o)g+=ln(0,H,'var(--ac)',p.k?3:1.2);
+    if(!o)g+=ln(0,H,p.seam?'var(--tx)':'var(--ac)',p.k?3:p.seam?2:1.2);
     else{const top=H-(o.y+o.h);if(top>E)g+=ln(0,top,'var(--ac)',1.2);if(o.y>E)g+=ln(H-o.y,H,'var(--ac)',1.2)}
   });
   (w.cb||[]).forEach(([y,a,b])=>{g+=`<line x1="${a}" x2="${b}" y1="${H-y}" y2="${H-y}" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`});
@@ -1155,7 +1155,7 @@ function elev(w,pos){
 }
 function calc(){
   const W=getWalls();save(W);
-  const sp=num('sp')||40,faces=num('faces')||2,layers=num('layers')||1,bl=num('bl'),bw=num('bw'),sl=num('sl')||300,tl=num('tl')||300;
+  const spm={q:4,t:3,h:2}[$('sp').value]||3,faces=num('faces')||2,layers=num('layers')||1,bl=num('bl'),bw=num('bw'),sl=num('sl')||300,tl=num('tl')||300;
   const lossP=num('loss'),ks=Math.max(0,Math.round(num('ks'))),hov=num('hov'),fs=num('fs')||60,wool=$('wool').checked,reuse=$('reuse').checked;
   const cbs=num('cbs'),cbl=num('cbl')||300,cbo=num('cbo');let cbP=[],cbRows=0;
   let studP=[],shortP=[],trackP=[],fix=0,bArea=0,bLay=0,woolA=0,gross=0,net=0,info='',warn='',nStud=0;
@@ -1164,7 +1164,9 @@ function calc(){
     if(!(w.L>0&&w.H>0)){ws.innerHTML='';continue}
     const {L,H,ops}=w;
     // 一般立柱：從左端每 sp 一支，右端收尾
-    const pos=[];for(let x=0;x<L-E;x+=sp)pos.push({x});pos.push({x:L});
+    // 立柱依板寬排：板縫（每 bw）一定有立柱，中間依等分補
+    const bwU=bw>0?bw:122,offs=[];for(let i=1;i<spm;i++)offs.push(Math.round(bwU*i/spm*2)/2);
+    const pos=[];for(let s0=0;s0<L-E;s0+=bwU){pos.push({x:s0,seam:1});offs.forEach(o=>{if(s0+o<L-E)pos.push({x:s0+o})})}pos.push({x:L,seam:1});
     let sN=0;
     for(const p of pos){
       const o=ops.find(o=>p.x>o.x+E&&p.x<o.x+o.w-E);
@@ -1227,7 +1229,7 @@ function calc(){
   <div><span>自攻螺絲</span><b>${boxes} 盒</b></div></div>
   <div class="note">牆面積 ${(gross/1e4).toFixed(2)} m²；扣除門窗後 ${(net/1e4).toFixed(2)} m² ＝ ${nP.toFixed(2)} 坪。報價以 ${qP.toFixed(2)} 坪計。</div>${warn}</div>`;
   h+=`<div class="card"><h2>各牆明細</h2><div class="wrap"><table><tr><th>牆</th><th class="n">長×高</th><th class="n">立柱段</th><th class="n">開口</th><th class="n">坪</th></tr>${info}</table></div>
-  <div class="note">立柱從牆左端每 ${f(sp)} cm 一支，右端收尾。開口範圍內的立柱改成開口上下的短柱；開口兩側各加 ${ks} 支補強立柱，上方（窗戶另含下方）加一段橫槽，兩端各多留 ${f(hov)} cm。地槽遇門斷開。${cbs>0?`加強橫柱從地面起每 ${f(cbs)} cm 高穿一列（圖中綠色虛線），共 ${cbRows} 列，遇門窗斷開。`:''}</div></div>`;
+  <div class="note">板材從牆左端開始排，每 ${f(bw)} cm 一道板縫，板縫一定有立柱（圖中深色線）；每片板中間再分 ${spm} 等分（${[...Array(spm-1)].map((_,i)=>f(Math.round(bw*(i+1)/spm*2)/2)).join('、')} cm）各一支，牆右端收尾。開口範圍內的立柱改成開口上下的短柱；開口兩側各加 ${ks} 支補強立柱，上方（窗戶另含下方）加一段橫槽，兩端各多留 ${f(hov)} cm。地槽遇門斷開。${cbs>0?`加強橫柱從地面起每 ${f(cbs)} cm 高穿一列（圖中綠色虛線），共 ${cbRows} 列，遇門窗斷開。`:''}</div></div>`;
   h+=sec('C型立柱',rs,`共 ${nStud} 段（含短柱與補強）。${sr==='none'?'每段都用整支新料、從同一端裁，衝孔位置一致。':sr==='short'?'整高立柱用新料；門窗上下短柱用餘料裁。':'全部可用餘料裁，請注意衝孔可能對不齊。'}`);
   h+=sec('天地槽',rt,'含門窗上下橫槽。');
   if(rcb)h+=sec('加強橫柱',rcb,`共 ${cbRows} 列，接長時重疊 ${f(cbo)} cm。`);
@@ -1252,6 +1254,7 @@ const DEF={};SIDS.forEach(i=>DEF[i]=$(i).value);SCKS.forEach(i=>DEF[i]=$(i).chec
   if(st&&Array.isArray(st.walls)&&st.walls.length){
     SIDS.forEach(i=>{if(st.v&&st.v[i]!=null)$(i).value=st.v[i]});SCKS.forEach(i=>{if(st.c&&st.c[i]!=null)$(i).checked=st.c[i]});
     $('bcustom').hidden=$('bp').value!=='c';
+    if(!['q','t','h'].includes($('sp').value))$('sp').value='t';
     st.walls.forEach(w=>addWall(w));
   }else addWall({name:'牆 1',L:360,H:270,ops:[{t:'門',w:90,h:210,x:30,y:0}]});
   calc();
