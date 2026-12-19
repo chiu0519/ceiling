@@ -4,13 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>輕鋼架天花板計算</title>
+<meta name="theme-color" content="#2b6cb0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="天花板計算">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--ac:#2b6cb0;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b5;--bd:#2d3441;--ac:#63a4ee}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg)}
-.tabs{position:sticky;top:0;z-index:10;display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--bg);border-bottom:1px solid var(--bd)}
-.tabs button{flex:1;padding:11px 8px;font-size:16px;font-weight:600;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--mut);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.tabs{position:sticky;top:0;z-index:10;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--bg);border-bottom:1px solid var(--bd)}
+.tabs button{flex:1;padding:11px 4px;font-size:15px;white-space:nowrap;font-weight:600;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--mut);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 .tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 iframe{display:none;width:100%;height:600px;border:0;background:var(--bg)}
 iframe.on{display:block}
@@ -18,11 +25,15 @@ iframe.on{display:block}
 </head>
 <body>
 <div class="tabs">
-<button id="t-mj" type="button">明架計算</button>
-<button id="t-an" type="button">暗架計算</button>
+<button id="t-mj" type="button">明架</button>
+<button id="t-an" type="button">暗架</button>
+<button id="t-wl" type="button">隔間牆</button>
+<button id="t-qt" type="button">報價</button>
 </div>
 <iframe id="f-mj" allow="clipboard-write"></iframe>
 <iframe id="f-an" allow="clipboard-write"></iframe>
+<iframe id="f-wl" allow="clipboard-write"></iframe>
+<iframe id="f-qt" allow="clipboard-write"></iframe>
 
 <script type="text/plain" id="src-mj"><!DOCTYPE html>
 <html lang="zh-Hant">
@@ -31,6 +42,7 @@ iframe.on{display:block}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>明架天花板分邊計算</title>
 <style>
+[hidden]{display:none!important}
 :root{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--sub:#6b7380;--line:#dfe3ea;--acc:#2f6fed;--ok:#1a7f4b;--warn:#b45309;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1e222a;--text:#e8ebf0;--sub:#98a1af;--line:#323844;--acc:#6d9bff;--ok:#4cc38a;--warn:#f0a95a}}
 :root[data-theme="dark"]{--bg:#14171c;--card:#1e222a;--text:#e8ebf0;--sub:#98a1af;--line:#323844;--acc:#6d9bff;--ok:#4cc38a;--warn:#f0a95a}
@@ -48,98 +60,212 @@ h2{font-size:16px;margin:0 0 8px}
 .bar{display:flex;height:26px;margin-top:10px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
 .bar div{display:flex;align-items:center;justify-content:center;font-size:11px;border-right:1px solid var(--line);color:var(--text)}
 .e{background:var(--acc);color:#fff!important}.m{background:var(--bg)}.l{background:#f5c542;color:#222!important}
+input.sm,select.sm{font-size:16px;padding:9px}
+.ck{display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-size:14.5px;color:var(--text);line-height:1.4}
+.ck input{width:22px;height:22px;flex:none;margin:0}
+.segc{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.segc button{flex:1;padding:10px;font-size:15px;font-weight:600;border:0;border-radius:9px;background:transparent;color:var(--sub)}
+.segc button.on{background:var(--acc);color:#fff}
+button.ghost{width:100%;padding:12px;font-size:16px;border:1px dashed var(--acc);border-radius:10px;background:transparent;color:var(--acc);margin-top:4px}
+button.warnb{border:1px solid var(--line);color:var(--sub);margin:4px 0 20px}
+details>summary{font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+details>summary::before{content:'▸ ';color:var(--acc)}details[open]>summary::before{content:'▾ '}
+details[open]>summary{margin-bottom:6px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sum div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.sum span{display:block;font-size:12px;color:var(--sub)}.sum b{font-size:20px;color:var(--acc)}
+.chh{font-size:13px;color:var(--sub);margin:14px 0 6px;font-weight:600}
+.chs{display:flex;flex-direction:column;gap:6px}
+.chs button{display:block;text-align:left;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:15px}
+.chs button.on{border:2px solid var(--acc);background:var(--card);padding:8px 11px}
+.chs button b{font-size:15px}.chs button small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+.chs button .bad{color:var(--warn);font-weight:600}
+.asy{margin-top:6px}
+.tpl{display:flex;gap:6px;margin-bottom:10px}.tpl button{flex:1;padding:8px 4px;font-size:14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text)}
+.wrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}.wrow .wn{width:42px;font-size:13px;color:var(--sub);flex:none}
+.wrow .dir{flex:none;width:72px;padding:9px 4px;font-size:15px;border:1px solid var(--acc);border-radius:10px;background:var(--card);color:var(--acc);font-weight:600}
+.wrow input{flex:1;font-size:17px;padding:9px}.wrow .rm{flex:none;width:40px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--sub)}
+.wt{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.wt td,.wt th{padding:6px 3px;border-bottom:1px solid var(--line);text-align:left}.wt th{font-size:12px;color:var(--sub);font-weight:500}.wt .r{text-align:right;white-space:nowrap}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--sub);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
 <h1>明架天花板分邊計算</h1>
+<details class="card" id="help" style="padding:12px 14px"><summary>📖 使用說明</summary><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li style="margin-bottom:4px">矩形房間：直接填寬、長。L 型等不規則房間：切到「不規則房間」，從左上角綠點開始順時針，一面牆填一個長度（可先點樣板再改數字）。</li><li style="margin-bottom:4px">看「排板方式」：每個方向都列出對分、少一塊再對分、不對分，點一個就套用。橘色字是邊板太窄或接近整板，換一種排法比較看看。</li><li style="margin-bottom:4px">結果有排板圖、板材片數、骨架與吊筋支數；主骨長度、吊筋間距等在最下方「材料與骨架設定」改。</li><li style="margin-bottom:4px">到「報價」頁勾選明架，材料就會自動帶入。</li></ol><div style="font-size:12.5px;opacity:.7;margin-top:6px">所有輸入會自動存在這支手機／電腦上，關掉再開還在。</div></details>
+<div class="segc"><button type="button" data-m="rect" class="on">▭ 矩形房間</button><button type="button" data-m="poly">⌐ 不規則房間</button></div>
+
+<div id="mode-rect">
 <div class="card">
   <div class="row">
     <div><label>房間寬度 (cm)</label><input id="w" type="number" inputmode="decimal" placeholder="例：400"></div>
     <div><label>房間長度 (cm)</label><input id="d" type="number" inputmode="decimal" placeholder="例：520"></div>
   </div>
-  <label>板子尺寸 (cm)，預設 61</label>
-  <input id="s" type="number" inputmode="decimal" value="61">
-  <label>邊板最小寬度警示 (cm)</label>
-  <input id="m" type="number" inputmode="decimal" value="15">
-  <label>板材損耗 (%)</label>
-  <input id="ls" type="number" inputmode="decimal" value="5">
-  <label>主骨方向</label>
-  <select id="md" style="font-size:16px;padding:10px"><option value="v">沿長度方向（圖上下）</option><option value="h">沿寬度方向（圖左右）</option></select>
-  <div class="row">
-    <div><label>主骨單支長 (cm)</label><input id="ml" type="number" inputmode="decimal" value="244" style="font-size:16px"></div>
-    <div><label>L 收邊單支長 (cm)</label><input id="ll" type="number" inputmode="decimal" value="244" style="font-size:16px"></div>
-    <div><label>吊筋間距 (cm)</label><input id="hs" type="number" inputmode="decimal" value="90" style="font-size:16px"></div>
-  </div>
-  <label style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;color:var(--text)"><input id="kp" type="checkbox" style="width:22px;height:22px;flex:none">使用擊釘片（自行裁切吊筋原料），不勾選則用材料行的吊筋成品</label>
-  <div class="row">
-    <div class="hx" style="display:none"><label>每支吊筋所需長度 (cm)</label><input id="hl" type="number" inputmode="decimal" value="60" style="font-size:16px"></div>
-    <div class="hx" style="display:none"><label>吊筋原料單支長 (cm)</label><input id="hr" type="number" inputmode="decimal" value="300" style="font-size:16px"></div>
-    <div><label>靠牆頭尾吊筋距牆 (cm)</label><input id="he" type="number" inputmode="decimal" value="30" style="font-size:16px"></div>
-  </div>
-  <label style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;color:var(--text)"><input id="aw" type="checkbox" checked style="width:22px;height:22px;flex:none">寬度方向：整板為雙數時，加一整板再分邊（中間留單數塊放燈）</label>
-  <label style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;color:var(--text)"><input id="al" type="checkbox" checked style="width:22px;height:22px;flex:none">長度方向：整板為雙數時，加一整板再分邊（中間留單數塊放燈）</label>
+  <div class="note" style="margin-top:6px">輸入牆到牆的淨尺寸，下方會即時算出邊板寬度與排板圖。</div>
 </div>
+</div>
+
+<div id="mode-poly" hidden>
+<div class="card"><h2>沿牆輸入房間形狀</h2>
+<div class="note" style="margin:0 0 8px">從房間<b>左上角</b>（綠點）開始，順時針沿著牆走，依序填每面牆的長度；按箭頭可切換方向。也可先選一個樣板再改數字。</div>
+<div class="tpl"><button type="button" data-t="R">▭ 矩形</button><button type="button" data-t="L">L 型</button><button type="button" data-t="U">凹型</button><button type="button" data-t="T">T 型</button></div>
+<svg id="cv" viewBox="0 0 360 300" style="width:100%;max-height:380px;background:var(--bg);border:1px solid var(--line);border-radius:10px"></svg>
+<div id="cls" class="note"></div>
+<div id="segs" style="margin-top:8px"></div>
+<div class="row"><div><button id="add" class="ghost">＋ 加一面牆</button></div><div><button id="close" class="ghost">自動補齊</button></div></div>
+<div id="refw"><label>置中基準（格線以這個空間對分，燈放這裡正中）</label><select id="ref" class="sm"></select></div>
+</div>
+</div>
+
+<div class="card"><h2>排板方式</h2>
+  <div class="row">
+    <div><label>板子尺寸 (cm)</label><input id="s" type="number" inputmode="decimal" value="61" class="sm"></div>
+    <div><label>太窄警示 (cm)</label><input id="m" type="number" inputmode="decimal" value="15" class="sm"></div>
+    <div><label>接近整板 (差幾 cm)</label><input id="nf" type="number" inputmode="decimal" value="3" class="sm"></div>
+  </div>
+  <div class="chh">寬度方向（圖左右）</div><div id="chw" class="chs"></div>
+  <div class="asy" id="asyw" hidden><label>不對分：左側邊板寬 (cm)，右側自動算</label><input id="aslw" type="number" inputmode="decimal" value="30.5" class="sm"></div>
+  <div class="chh">長度方向（圖上下）</div><div id="chd" class="chs"></div>
+  <div class="asy" id="asyd" hidden><label>不對分：上側邊板寬 (cm)，下側自動算</label><input id="asld" type="number" inputmode="decimal" value="30.5" class="sm"></div>
+</div>
+
 <div id="out"></div>
-<div class="card"><h2>排列圖型（不規則房間）</h2>
-<div class="note" style="margin:0 0 8px">用區塊拼出房間形狀：直接拖曳區塊移動（5 cm 吸附），再到下方填各區塊的寬、高、位置。格線以整體外框左上角為基準，依外框寬、高分邊；上方「房間寬度、長度」不影響這裡。</div>
-<svg id="cv" viewBox="0 0 360 300" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;touch-action:none"></svg>
-<label>板條太大警示 (cm)</label><input id="mx" type="number" inputmode="decimal" value="50">
-<div id="segs" style="margin-top:12px"></div>
-<button id="add" style="width:100%;padding:12px;font-size:16px;border:1px dashed var(--acc);border-radius:10px;background:transparent;color:var(--acc)">＋ 新增區塊</button></div>
-<div id="segout"></div>
+<div id="segout" hidden></div>
+
+<details class="card"><summary>材料與骨架設定</summary>
+  <div class="row">
+    <div><label>板材損耗 (%)</label><input id="ls" type="number" inputmode="decimal" value="5" class="sm"></div>
+    <div><label>主骨方向</label><select id="md" class="sm"><option value="v">沿長度（圖上下）</option><option value="h">沿寬度（圖左右）</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>主骨單支長 (cm)</label><input id="ml" type="number" inputmode="decimal" value="244" class="sm"></div>
+    <div><label>L 收邊單支長 (cm)</label><input id="ll" type="number" inputmode="decimal" value="244" class="sm"></div>
+  </div>
+  <div class="row">
+    <div><label>吊筋間距 (cm)</label><input id="hs" type="number" inputmode="decimal" value="90" class="sm"></div>
+    <div><label>頭尾吊筋距牆 (cm)</label><input id="he" type="number" inputmode="decimal" value="30" class="sm"></div>
+  </div>
+  <label class="ck"><input id="kp" type="checkbox">使用擊釘片（自行裁切吊筋原料）；不勾選＝買吊筋成品</label>
+  <div class="row">
+    <div class="hx" style="display:none"><label>每支吊筋長 (cm)</label><input id="hl" type="number" inputmode="decimal" value="60" class="sm"></div>
+    <div class="hx" style="display:none"><label>吊筋原料單支長 (cm)</label><input id="hr" type="number" inputmode="decimal" value="300" class="sm"></div>
+  </div>
+</details>
+<button id="reset" class="ghost warnb">全部重設</button>
 <script>
-function calc(total,S,minE,adj){
-  const n=Math.floor(total/S+1e-9);
-  const r=Math.round((total-n*S)*100)/100;
-  let edge,mid,even=(n%2===0);
-  if(even&&adj){edge=(r+S)/2;mid=n-1;}else{edge=r/2;mid=n;}
-  let tip='';
-  if(edge>0&&edge<minE){
-    const n2=n-1,r2=total-n2*S;
-    let e2,m2;
-    if(n2%2===0&&adj){e2=(r2+S)/2;m2=n2-1;}else{e2=r2/2;m2=n2;}
-    tip='邊板偏窄，可改成少 1 塊整板重算：邊板 '+(Math.round(e2*100)/100)+' cm，中間 '+m2+' 塊整板。';
-  }
-  return {n,r,even,edge:Math.round(edge*100)/100,mid,tip};
+let sch={w:'auto',d:'auto'};
+function plan(total,S,k,which){
+  const n=Math.floor(total/S+1e-9),r=Math.round((total-n*S)*100)/100;
+  let m=which||sch[k]||'auto';
+  if(m==='auto')m=(n%2===0&&n>=2)?'minus':'half';
+  if(m==='minus'&&n<1)m='half';
+  let a,b,mid;
+  if(m==='half'){a=b=r/2;mid=n;}
+  else if(m==='minus'){a=b=(r+S)/2;mid=n-1;}
+  else{const v=parseFloat($('asl'+k).value);a=Math.max(0,Math.min(isNaN(v)?S/2:v,S,total));const rest=total-a,kk=Math.floor(rest/S+1e-9);b=rest-kk*S;mid=kk;}
+  a=Math.round(a*100)/100;b=Math.round(b*100)/100;
+  return {m,n,r,a,b,mid,sym:Math.abs(a-b)<0.01};
 }
-function card(title,total,S,minE,adj){
-  const c=calc(total,S,minE,adj);
-  const chk=Math.round((c.edge*2+c.mid*S)*100)/100;
+function calc(total,S,minE,k){const p=plan(total,S,k);return {n:p.n,r:p.r,even:p.n%2===0,edge:p.a,edge2:p.b,mid:p.mid,sym:p.sym,m:p.m,tip:''};}
+function chooser(k,total,S,minE){
+  const el=$('ch'+k);if(!el)return;
+  if(!(total>=S)){el.innerHTML='<div class="note">尺寸需大於板子尺寸。</div>';$('asy'+k).hidden=true;return}
+  const cur=plan(total,S,k).m,n=Math.floor(total/S+1e-9);
+  const opts=[['half','對分'],['minus','少一塊整板再對分'],['asym','不對分']].filter(o=>!(o[0]==='minus'&&n<1));
+  const nf=parseFloat($('nf').value)||0,near=e=>e>0.01&&e<S-0.01&&e>S-nf-0.01;
+  el.innerHTML=opts.map(([v,t])=>{const p=plan(total,S,k,v),bad=e=>e>0.01&&e<minE;
+    const ed=p.sym?'邊板各 '+p.a+' cm':'邊板 '+p.a+' ／ '+p.b+' cm';
+    const lt=p.sym&&p.mid%2===1?'中央整板可放燈':(p.sym?'正中央是接縫':'不對稱');
+    return '<button type="button" data-v="'+v+'" class="'+(v===cur?'on':'')+'"><b>'+t+'</b>　'+ed+'<small>整板 '+p.mid+' 塊・'+lt+((bad(p.a)||bad(p.b))?'・<span class="bad">邊板太窄</span>':'')+((near(p.a)||near(p.b))?'・<span class="bad">接近整板</span>':'')+'</small></button>'}).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{sch[k]=b.dataset.v;run()});
+  $('asy'+k).hidden=cur!=='asym';
+}
+function card(title,total,S,minE,k){
+  const c=calc(total,S,minE,k);
+  const chk=Math.round((c.edge+c.edge2+c.mid*S)*100)/100;
+  const nm={half:'對分',minus:'少一塊整板再對分',asym:'不對分'}[c.m];
   let h='<div class="card"><h2>'+title+' '+total+' cm</h2>';
-  h+='<div class="big"><span>整板數</span><b>'+c.n+'（'+(c.even?'雙數':'單數')+'）</b></div>';
-  h+='<div class="big"><span>餘數</span><b>'+c.r+' cm</b></div>';
-  h+='<div class="big"><span>兩側邊板（各）</span><b>'+c.edge+' cm</b></div>';
+  h+='<div class="big"><span>可放整板</span><b>'+c.n+' 塊，餘 '+c.r+' cm</b></div>';
+  h+='<div class="big"><span>採用方式</span><b>'+nm+'</b></div>';
+  h+='<div class="big"><span>兩側邊板</span><b>'+(c.sym?'各 '+c.edge:c.edge+' ／ '+c.edge2)+' cm</b></div>';
   h+='<div class="big"><span>中間整板數</span><b>'+c.mid+' 塊</b></div>';
-  h+='<div class="note">'+(c.even?(adj?'整板為雙數：邊板 = (餘數 + '+S+') ÷ 2，中間減 1 塊，使中間為單數可置中放燈。':'整板為雙數（未加整板）：邊板 = 餘數 ÷ 2，中間為雙數塊，正中央是接縫。'):'整板為單數：邊板 = 餘數 ÷ 2，中間單數塊可置中放燈。')+'</div>';
-  h+='<div class="note '+(chk===total?'ok':'warn')+'">檢查：'+c.edge+'×2 + '+c.mid+'×'+S+' = '+chk+(chk===total?' ✓':' ✗')+'</div>';
-  if(c.tip)h+='<div class="note warn">'+c.tip+'</div>';
-  if(c.edge===0)h+='<div class="note">剛好整除，不需要邊板。</div>';
-  const edgeW=c.edge/total*100,midW=S/total*100;
+  h+='<div class="note">'+(c.m==='half'?'邊板 = 餘數 ÷ 2。':c.m==='minus'?'邊板 = (餘數 + '+S+') ÷ 2，中間少放 1 塊整板。':'一側邊板自訂，另一側 = 總長 − 一側 − 整板。')+'</div>';
+  h+='<div class="note '+(chk===total?'ok':'warn')+'">檢查：'+c.edge+' + '+c.edge2+' + '+c.mid+'×'+S+' = '+chk+(chk===total?' ✓':' ✗')+'</div>';
+  if((c.edge>0&&c.edge<minE)||(c.edge2>0&&c.edge2<minE))h+='<div class="note warn">邊板小於 '+minE+' cm，建議到上方「排板方式」改選其他方式。</div>';
+  const W1=c.edge/total*100,W2=c.edge2/total*100,midW=S/total*100,ci=c.sym&&c.mid%2===1?(c.mid-1)/2:-1;
   h+='<div class="bar">';
-  if(c.edge>0)h+='<div class="e" style="width:'+edgeW+'%"></div>';
-  for(let i=0;i<c.mid;i++){h+='<div class="'+((c.mid%2===1&&i===(c.mid-1)/2)?'l':'m')+'" style="width:'+midW+'%">'+((c.mid%2===1&&i===(c.mid-1)/2)?'燈':'')+'</div>';}
-  if(c.edge>0)h+='<div class="e" style="width:'+edgeW+'%"></div>';
+  if(c.edge>0)h+='<div class="e" style="width:'+W1+'%"></div>';
+  for(let i=0;i<c.mid;i++){h+='<div class="'+(i===ci?'l':'m')+'" style="width:'+midW+'%">'+(i===ci?'燈':'')+'</div>';}
+  if(c.edge2>0)h+='<div class="e" style="width:'+W2+'%"></div>';
   h+='</div></div>';
   return h;
 }
-function run(){
-  const S=parseFloat(document.getElementById('s').value)||61;
-  const minE=parseFloat(document.getElementById('m').value)||0;
-  const aw=document.getElementById('aw').checked,al=document.getElementById('al').checked;
-  const w=parseFloat(document.getElementById('w').value);
-  const d=parseFloat(document.getElementById('d').value);
-  let h='';
-  if(w>=S)h+=card('寬度',w,S,minE,aw);
-  if(d>=S)h+=card('長度',d,S,minE,al);
-  if(w>=S&&d>=S)h+=matHTML('材料用量（寬 × 長）',mat([{x:0,y:0,w:w,h:d}],lines(w,S,minE,aw),lines(d,S,minE,al),0,0,S));
-  document.getElementById('out').innerHTML=h;
-  runSegs();
+const $=id=>document.getElementById(id);
+let mode='rect';
+function planSVG(w,d,xs,ys,S,cxOk,cyOk){
+  const sc=Math.min(320/w,240/d),nx=xs.length-1,ny=ys.length-1;
+  const cx=cxOk&&nx%2===1?(nx-1)/2:-1,cy=cyOk&&ny%2===1?(ny-1)/2:-1;
+  let g='';
+  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+    const cw=xs[i+1]-xs[i],ch=ys[j+1]-ys[j],full=Math.abs(cw-S)<0.01&&Math.abs(ch-S)<0.01;
+    const fill=full?(i===cx&&j===cy?'#f5c542':'var(--card)'):'var(--acc)',op=full?1:0.3;
+    g+='<rect x="'+(1+xs[i]*sc)+'" y="'+(1+ys[j]*sc)+'" width="'+cw*sc+'" height="'+ch*sc+'" fill="'+fill+'" fill-opacity="'+op+'" stroke="var(--sub)" stroke-width="0.6"/>';
+  }
+  return '<svg viewBox="0 0 '+(w*sc+2)+' '+(d*sc+2)+'" style="width:100%;max-height:300px;display:block;margin:4px 0">'+g+'</svg><div class="legend"><span><i style="background:var(--card)"></i>整板</span><span><i style="background:var(--acc);opacity:.4"></i>裁切邊板</span><span><i style="background:#f5c542"></i>中央（放燈）</span></div>';
 }
-let blocks=[],view=null,drag=null,nid=1;
+function run(){
+  const S=parseFloat($('s').value)||61;
+  const minE=parseFloat($('m').value)||0;
+  const w=parseFloat($('w').value);
+  const d=parseFloat($('d').value);
+  let h='';
+  if(w>=S&&d>=S){
+    const cw=calc(w,S,minE,'w'),cd=calc(d,S,minE,'d'),xs=lines(w,S,minE,'w'),ys=lines(d,S,minE,'d');
+    const mm=mat([{x:0,y:0,w:w,h:d}],xs,ys,0,0,S),loss=parseFloat($('ls').value)||0;
+    const tot=mm.full+mm.cut+Math.ceil(mm.small/2),buy=Math.ceil(tot*(1+loss/100));
+    const cls=e=>e>0&&e<minE?' class="warn"':'';
+    h+='<div class="card"><h2>結果　'+w+' × '+d+' cm</h2><div class="sum">'+
+      '<div><span>寬度方向邊板</span><b'+cls(Math.min(cw.edge||99,cw.edge2||99))+'>'+(cw.sym?cw.edge:cw.edge+'／'+cw.edge2)+' cm</b></div>'+
+      '<div><span>長度方向邊板</span><b'+cls(Math.min(cd.edge||99,cd.edge2||99))+'>'+(cd.sym?cd.edge:cd.edge+'／'+cd.edge2)+' cm</b></div>'+
+      '<div><span>板材（含損耗 '+loss+'%）</span><b>'+buy+' 塊</b></div>'+
+      '<div><span>面積</span><b>'+rd(w*d/1e4/3.3058)+' 坪</b><span>'+rd(w*d/1e4)+' m²</span></div></div>'+
+      planSVG(w,d,xs,ys,S,cw.sym,cd.sym)+
+      ((cls(Math.min(cw.edge||99,cw.edge2||99))||cls(Math.min(cd.edge||99,cd.edge2||99)))?'<div class="note warn">有邊板小於 '+minE+' cm，可到上方「排板方式」改選其他方式比較。</div>':'')+
+      ([cw.edge,cw.edge2,cd.edge,cd.edge2].some(e=>e>0.01&&e<S-0.01&&e>S-(parseFloat($('nf').value)||0)-0.01)?'<div class="note warn">有邊板接近整板：很難裁，牆面不平時可能蓋不滿，建議改選其他排板方式。</div>':'')+'</div>';
+    h+=matHTML('材料用量',mm);
+    if(mode==='rect')pub('mj','明架天花板',w*d/1e4/3.3058,mjBom(mm));
+    h+='<details class="card"><summary>分邊計算過程</summary>'+card('寬度',w,S,minE,'w')+card('長度',d,S,minE,'d')+'</details>';
+  }else if(mode==='rect')pub('mj','明架天花板',0,[]);
+  if(!(w>=S&&d>=S)&&(w||d))h+='<div class="card note warn">寬度、長度都需大於板子尺寸 '+S+' cm。</div>';
+  else if(!(w>=S&&d>=S))h+='<div class="card note" style="margin-top:0">請先輸入房間寬度與長度。</div>';
+  $('out').innerHTML=h;
+  if(mode==='rect'){chooser('w',w,S,minE);chooser('d',d,S,minE);}
+  if(mode==='poly')draw();
+  save();
+}
+const IDS=['w','d','s','m','nf','ls','ml','ll','hs','hl','hr','he','md','aslw','asld'],CKS=['kp'];
+function save(){try{localStorage.setItem('mjState',JSON.stringify({mode,sch,segs,refKey,v:Object.fromEntries(IDS.map(i=>[i,$(i).value])),c:Object.fromEntries(CKS.map(i=>[i,$(i).checked]))}))}catch(e){}}
+function restore(){
+  try{
+    const s=JSON.parse(localStorage.getItem('mjState'));if(!s)return;
+    IDS.forEach(i=>{if(s.v&&s.v[i]!=null)$(i).value=s.v[i]});
+    CKS.forEach(i=>{if(s.c&&s.c[i]!=null)$(i).checked=s.c[i]});
+    if(Array.isArray(s.segs)&&s.segs.length)segs=s.segs.filter(x=>DIRS[x.d]);if(s.refKey)refKey=s.refKey;
+    mode=s.mode==='poly'?'poly':'rect';
+    if(s.sch)sch=Object.assign({w:'auto',d:'auto'},s.sch);
+  }catch(e){}
+}
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.segc button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('mode-rect').hidden=$('out').hidden=m!=='rect';
+  $('mode-poly').hidden=$('segout').hidden=m!=='poly';
+  run();
+}
 const rd=x=>Math.round(x*100)/100;
-function lines(total,S,minE,adj){
+function lines(total,S,minE,k){
   if(total<S)return [0,total];
-  const c=calc(total,S,minE,adj),pts=[0];
+  const c=calc(total,S,minE,k),pts=[0];
   for(let k=0;k<=c.mid;k++){const v=rd(c.edge+k*S);if(v>pts[pts.length-1]+0.01&&v<total-0.01)pts.push(v);}
   pts.push(total);return pts;
 }
@@ -213,6 +339,16 @@ function tbars(rects,xs,ys,mx,my,hs,ml){
   });
   return {Lm,hang,mp,c4,c2};
 }
+function pub(k,label,area,items){const d={k,label,area,items,t:Date.now()};try{localStorage.setItem('bom_'+k,JSON.stringify(d))}catch(e){}try{(parent.BOM=parent.BOM||{})[k]=d;parent.onBOM&&parent.onBOM(k)}catch(e){}}
+function mjBom(m){
+  const loss=parseFloat(document.getElementById('ls').value)||0,S=parseFloat(document.getElementById('s').value)||61;
+  const c=n=>Math.ceil(n*(1+loss/100)),tot=m.full+m.cut+Math.ceil(m.small/2);
+  const it=[{n:'明架天花板 '+S+'×'+S,q:c(tot),u:'片'},{n:'T型主骨 '+m.ml+'cm',q:c(m.t.mp),u:'支'},{n:'T型副骨 4尺',q:c(m.t.c4),u:'支'},{n:'T型副骨 2尺',q:c(m.t.c2),u:'支'},{n:'L型收邊 '+m.ll+'cm',q:c(Math.ceil(m.per/m.ll)),u:'支'}];
+  if(m.kp){const pp=m.hl>0&&m.hr>=m.hl?Math.floor(m.hr/m.hl):0,rods=pp?Math.ceil(m.t.hang/pp):Math.ceil(m.t.hang*m.hl/m.hr);
+    it.push({n:'吊筋原料 '+m.hr+'cm',q:c(rods),u:'支'},{n:'擊釘片',q:c(m.t.hang),u:'個'});}
+  else it.push({n:'吊筋成品',q:c(m.t.hang),u:'支'});
+  return it.filter(x=>x.q>0);
+}
 function matHTML(title,m){
   const loss=parseFloat(document.getElementById('ls').value)||0;
   const pair=Math.ceil(m.small/2),tot=m.full+m.cut+pair,buy=Math.ceil(tot*(1+loss/100)),A=m.area/10000;
@@ -244,113 +380,155 @@ function matHTML(title,m){
   h+='<div class="note">需裁切的板每個格子算 1 塊，凹角處若一塊板能切出兩片再自行扣減。骨架依格線計算，主骨、副骨的分法依廠商規格，吊筋與吊點另計。</div></div>';
   return h;
 }
-function addSeg(){
-  const l=blocks[blocks.length-1];
-  blocks.push({id:nid++,n:'區塊'+nid,w:300,h:400,x:l?l.x+l.w:0,y:l?l.y:0});
-  build();draw();
-}
-function build(){
-  const el=document.getElementById('segs');
-  const lab={w:'寬',h:'高',x:'左距',y:'上距'};
-  el.innerHTML=blocks.map(b=>'<div class="seg" data-id="'+b.id+'" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px"><div class="row" style="align-items:center"><div><input class="f" data-k="n" value="'+b.n.replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" style="font-size:16px;padding:8px"></div><button class="rm" style="flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px">✕</button></div><div class="row" style="margin-top:6px">'+['w','h','x','y'].map(k=>'<div><label style="margin:0 0 2px">'+lab[k]+' (cm)</label><input class="f" data-k="'+k+'" type="number" inputmode="decimal" value="'+b[k]+'" style="font-size:16px;padding:8px"></div>').join('')+'</div></div>').join('');
-  el.querySelectorAll('.seg').forEach(s=>{
-    const b=blocks.find(x=>String(x.id)===s.dataset.id);
-    s.querySelector('.rm').onclick=()=>{blocks=blocks.filter(x=>x!==b);build();draw();};
-    s.querySelectorAll('.f').forEach(f=>f.addEventListener('input',()=>{const k=f.dataset.k;b[k]=k==='n'?f.value:(parseFloat(f.value)||0);draw();}));
+// ---- 不規則房間：沿牆輸入 ----
+const DIRS={R:[1,0,'→','右'],D:[0,1,'↓','下'],L:[-1,0,'←','左'],U:[0,-1,'↑','上']};
+const FLIP={R:'L',L:'R',D:'U',U:'D'},TURN={R:'D',D:'L',L:'U',U:'R'};
+const TPL={
+  L:[['R',356],['D',430],['R',300],['D',400],['L',300],['U',267],['L',356],['U',563]],
+  U:[['R',600],['D',400],['L',200],['U',200],['L',200],['D',200],['L',200],['U',400]],
+  T:[['R',600],['D',200],['L',200],['D',300],['L',200],['U',300],['L',200],['U',200]],
+  R:[['R',400],['D',300],['L',400],['U',300]]};
+let segs=TPL.L.map(([d,l])=>({d,l})),refKey='';
+function vtx(){let x=0,y=0;const p=[[0,0]];segs.forEach(s=>{const v=DIRS[s.d],l=+s.l||0;x=rd(x+v[0]*l);y=rd(y+v[1]*l);p.push([x,y])});return p}
+function buildSegs(){
+  const el=$('segs');
+  el.innerHTML=segs.map((s,i)=>'<div class="wrow" data-i="'+i+'"><span class="wn">牆 '+(i+1)+'</span><button type="button" class="dir" title="切換方向">'+DIRS[s.d][2]+' '+DIRS[s.d][3]+'</button><input class="wl" type="number" inputmode="decimal" value="'+s.l+'"><button type="button" class="rm">✕</button></div>').join('');
+  el.querySelectorAll('.wrow').forEach(r=>{
+    const s=segs[+r.dataset.i];
+    r.querySelector('.dir').onclick=()=>{s.d=FLIP[s.d];buildSegs();draw();};
+    r.querySelector('.wl').addEventListener('input',e=>{s.l=parseFloat(e.target.value)||0;draw();});
+    r.querySelector('.rm').onclick=()=>{segs.splice(+r.dataset.i,1);buildSegs();draw();};
   });
 }
-function sync(b){
-  const s=document.querySelector('.seg[data-id="'+b.id+'"]');if(!s)return;
-  ['x','y'].forEach(k=>{s.querySelector('[data-k="'+k+'"]').value=b[k];});
+function addWall(){const l=segs[segs.length-1];segs.push({d:l?TURN[l.d]:'R',l:100});buildSegs();draw();setTimeout(()=>{const i=$('segs').querySelectorAll('.wl');i.length&&i[i.length-1].focus()},0);}
+function autoClose(){
+  const p=vtx(),[x,y]=p[p.length-1];if(Math.abs(x)<0.5&&Math.abs(y)<0.5)return;
+  const H=Math.abs(x)>=0.5?{d:x>0?'L':'R',l:Math.abs(x)}:null,V=Math.abs(y)>=0.5?{d:y>0?'U':'D',l:Math.abs(y)}:null;
+  const l=segs[segs.length-1],lastH=l&&(l.d==='R'||l.d==='L');
+  (lastH?[V,H]:[H,V]).forEach(s=>s&&segs.push(s));buildSegs();draw();
 }
-function runSegs(){draw();}
+function inPoly(px,py,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)c=!c}return c}
+function gridAbs(start,a,lo,hi,S){const b=start+a,out=[];let k=Math.ceil((lo-b)/S-1e-9);for(let v=b+k*S;v<hi-0.01;v+=S)if(v>lo+0.01)out.push(rd(v));return out}
 function draw(){
-  const S=parseFloat(document.getElementById('s').value)||61;
-  const minE=parseFloat(document.getElementById('m').value)||0;
-  const maxE=parseFloat(document.getElementById('mx').value)||S;
-  const aw=document.getElementById('aw').checked,al=document.getElementById('al').checked;
-  const cv=document.getElementById('cv'),so=document.getElementById('segout');
-  const bs=blocks.filter(b=>b.w>0&&b.h>0);
-  if(!bs.length){cv.innerHTML='';so.innerHTML='';return;}
-  const minX=Math.min(...bs.map(b=>b.x)),minY=Math.min(...bs.map(b=>b.y));
-  const maxX=Math.max(...bs.map(b=>b.x+b.w)),maxY=Math.max(...bs.map(b=>b.y+b.h));
-  const W=maxX-minX,H=maxY-minY;
-  const v=view||{minX,minY,sc:Math.min(320/W,260/H)};
-  const T=(x,y)=>[20+(x-v.minX)*v.sc,20+(y-v.minY)*v.sc];
-  const xs=lines(W,S,minE,aw),ys=lines(H,S,minE,al);
-  let g='',rows={};
-  bs.forEach(b=>{
-    const [x1,y1]=T(b.x,b.y),w=b.w*v.sc,h=b.h*v.sc;
-    g+='<rect data-id="'+b.id+'" x="'+x1+'" y="'+y1+'" width="'+w+'" height="'+h+'" fill="var(--card)" stroke="var(--acc)" stroke-width="1.5" style="cursor:move"/>';
-    xs.forEach(p=>{const X=minX+p;if(X>b.x+0.01&&X<b.x+b.w-0.01){const a=T(X,0)[0];g+='<line x1="'+a+'" y1="'+y1+'" x2="'+a+'" y2="'+(y1+h)+'" stroke="var(--line)" pointer-events="none"/>';}});
-    ys.forEach(p=>{const Y=minY+p;if(Y>b.y+0.01&&Y<b.y+b.h-0.01){const a=T(0,Y)[1];g+='<line x1="'+x1+'" y1="'+a+'" x2="'+(x1+w)+'" y2="'+a+'" stroke="var(--line)" pointer-events="none"/>';}});
-    g+='<text x="'+(x1+w/2)+'" y="'+(y1+h/2)+'" text-anchor="middle" font-size="11" fill="var(--sub)" pointer-events="none">'+b.n.replace(/</g,'&lt;')+'</text>';
+  save();
+  const S=parseFloat($('s').value)||61,minE=parseFloat($('m').value)||0,nf=parseFloat($('nf').value)||0,near=e=>e>0.01&&e<S-0.01&&e>S-nf-0.01;
+  const cv=$('cv'),so=$('segout'),P0=vtx(),end=P0[P0.length-1],closed=segs.length>=4&&Math.abs(end[0])<0.5&&Math.abs(end[1])<0.5;
+  const xsA=P0.map(p=>p[0]),ysA=P0.map(p=>p[1]);
+  const minX=Math.min(...xsA),minY=Math.min(...ysA),W=Math.max(...xsA)-minX,H=Math.max(...ysA)-minY;
+  if(!(W>0&&H>0)){cv.innerHTML='';so.innerHTML='';$('cls').innerHTML='';return}
+  const sc=Math.min(300/W,300/H),T=(x,y)=>[30+(x-minX)*sc,30+(y-minY)*sc];
+  cv.setAttribute('viewBox','0 0 '+(W*sc+60)+' '+(H*sc+60));
+  if(!closed){
+    $('cls').innerHTML='<span class="warn">⚠ 還沒回到起點：差 '+(Math.abs(end[0])>=0.5?(end[0]>0?'← ':'→ ')+Math.abs(end[0])+' cm ':'')+(Math.abs(end[1])>=0.5?(end[1]>0?'↑ ':'↓ ')+Math.abs(end[1])+' cm':'')+'。可按「自動補齊」。</span>';
+    cv.innerHTML='<polyline points="'+P0.map(p=>T(...p).join(',')).join(' ')+'" fill="none" stroke="var(--acc)" stroke-width="2"/><circle cx="'+T(0,0)[0]+'" cy="'+T(0,0)[1]+'" r="5" fill="var(--ok)"/><circle cx="'+T(...end)[0]+'" cy="'+T(...end)[1]+'" r="5" fill="var(--warn)"/>';
+    so.innerHTML='';pub('mj','明架天花板',0,[]);
+    ['w','d'].forEach(k=>{$('ch'+k).innerHTML='<div class="note">房間形狀閉合後才會計算。</div>';$('asy'+k).hidden=true});
+    return;
+  }
+  $('cls').innerHTML='<span class="ok">✓ 已閉合，外框 '+rd(W)+' × '+rd(H)+' cm</span>';
+  const P=P0.slice(0,-1);
+  let A2=0;for(let i=0;i<P.length;i++){const[a,b]=P[i],[c,d]=P[(i+1)%P.length];A2+=a*d-c*b}
+  const ori=A2>0?1:-1;
+  // 細分格與候選空間
+  const ux=[...new Set(xsA)].sort((a,b)=>a-b),uy=[...new Set(ysA)].sort((a,b)=>a-b);
+  const IN=ux.slice(0,-1).map((x,i)=>uy.slice(0,-1).map((y,j)=>inPoly((x+ux[i+1])/2,(y+uy[j+1])/2,P)));
+  const rects=[];IN.forEach((c,i)=>c.forEach((v,j)=>{if(v)rects.push({x:ux[i],y:uy[j],w:ux[i+1]-ux[i],h:uy[j+1]-uy[j]})}));
+  const area=rects.reduce((s,r)=>s+r.w*r.h,0);
+  let cands=[];
+  for(let i1=0;i1<ux.length-1;i1++)for(let i2=i1+1;i2<ux.length;i2++)for(let j1=0;j1<uy.length-1;j1++)for(let j2=j1+1;j2<uy.length;j2++){
+    let ok=true;for(let i=i1;i<i2&&ok;i++)for(let j=j1;j<j2;j++)if(!IN[i][j]){ok=false;break}
+    if(ok)cands.push({x0:ux[i1],x1:ux[i2],y0:uy[j1],y1:uy[j2]});
+  }
+  cands=cands.filter(c=>!cands.some(o=>o!==c&&o.x0<=c.x0&&o.x1>=c.x1&&o.y0<=c.y0&&o.y1>=c.y1)).sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0));
+  const key=c=>c.x0+','+c.y0+','+c.x1+','+c.y1;
+  const frame={x0:minX,y0:minY,x1:minX+W,y1:minY+H};
+  const opts=cands.map((c,i)=>[key(c),'空間 '+(i+1)+'：'+rd(c.x1-c.x0)+' × '+rd(c.y1-c.y0)+(i===0?'（最大）':'')]);
+  if(cands.length>1)opts.push(['frame','整體外框 '+rd(W)+' × '+rd(H)]);
+  if(!opts.some(o=>o[0]===refKey))refKey=opts[0][0];
+  const sel=$('ref'),html=opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('');
+  if(sel.dataset.h!==html){sel.innerHTML=html;sel.dataset.h=html}
+  sel.value=refKey;$('refw').hidden=opts.length<2;
+  const ref=refKey==='frame'?frame:cands.find(c=>key(c)===refKey);
+  const rw=ref.x1-ref.x0,rh=ref.y1-ref.y0;
+  chooser('w',rw,S,minE);chooser('d',rh,S,minE);
+  const pw=plan(rw,S,'w'),pd=plan(rh,S,'d');
+  const gx=gridAbs(ref.x0,pw.a,minX,minX+W,S),gy=gridAbs(ref.y0,pd.a,minY,minY+H,S);
+  const xs=[0,...gx.map(v=>rd(v-minX)),rd(W)],ys=[0,...gy.map(v=>rd(v-minY)),rd(H)];
+  const lx=[minX,...gx,minX+W],ly=[minY,...gy,minY+H];
+  // 燈：基準空間中心所在的整板
+  const lc=pw.sym&&pd.sym&&pw.mid%2===1&&pd.mid%2===1?[(ref.x0+ref.x1)/2,(ref.y0+ref.y1)/2]:null;
+  let g='<defs><clipPath id="cp"><polygon points="'+P.map(p=>T(...p).join(',')).join(' ')+'"/></clipPath></defs><g clip-path="url(#cp)">';
+  for(let i=0;i<lx.length-1;i++)for(let j=0;j<ly.length-1;j++){
+    const x0=lx[i],x1=lx[i+1],y0=ly[j],y1=ly[j+1];let a=0;
+    rects.forEach(r=>{const w=Math.min(x1,r.x+r.w)-Math.max(x0,r.x),h=Math.min(y1,r.y+r.h)-Math.max(y0,r.y);if(w>0&&h>0)a+=w*h});
+    if(a<0.5)continue;
+    const full=a>(x1-x0)*(y1-y0)-0.5&&Math.abs(x1-x0-S)<0.01&&Math.abs(y1-y0-S)<0.01;
+    const isL=full&&lc&&lc[0]>x0&&lc[0]<x1&&lc[1]>y0&&lc[1]<y1;
+    const[a1,b1]=T(x0,y0);
+    g+='<rect x="'+a1+'" y="'+b1+'" width="'+(x1-x0)*sc+'" height="'+(y1-y0)*sc+'" fill="'+(isL?'#f5c542':full?'var(--card)':'var(--acc)')+'" fill-opacity="'+(full?1:0.3)+'" stroke="var(--sub)" stroke-width="0.6"/>';
+  }
+  g+='</g>';
+  if(refKey!=='frame'||cands.length>1){const[a1,b1]=T(ref.x0,ref.y0);g+='<rect x="'+a1+'" y="'+b1+'" width="'+rw*sc+'" height="'+rh*sc+'" fill="none" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4"/>';}
+  // 每面牆的靠牆板條
+  let rowsH='';
+  P.forEach((p,i)=>{
+    const q=P[(i+1)%P.length],dx=Math.sign(q[0]-p[0]),dy=Math.sign(q[1]-p[1]),nx=-dy*ori,ny=dx*ori;
+    const vert=dx===0,X=vert?p[0]:p[1],L=Math.abs(vert?q[1]-p[1]:q[0]-p[0]),ln=vert?gx:gy,inn=vert?nx:ny,f0=vert?minX:minY,f1=vert?minX+W:minY+H;
+    if(L<0.01)return;
+    let piece=null;
+    if(!ln.some(v=>Math.abs(v-X)<0.01)){
+      if(inn>0){const nv=ln.filter(v=>v>X+0.01);piece=rd((nv.length?Math.min(...nv):f1)-X)}
+      else{const pv=ln.filter(v=>v<X-0.01);piece=rd(X-(pv.length?Math.max(...pv):f0))}
+    }
+    let st,cls;
+    if(piece===null){st='整板靠牆';cls='ok'}else if(piece<minE){st='太窄';cls='warn'}else if(near(piece)){st='接近整板';cls='warn'}else{st='正常';cls='ok'}
+    const[a1,b1]=T(...p),[a2,b2]=T(...q),mx2=(a1+a2)/2,my2=(b1+b2)/2,col=cls==='warn'?'var(--warn)':'var(--ok)';
+    g+='<line x1="'+a1+'" y1="'+b1+'" x2="'+a2+'" y2="'+b2+'" stroke="'+(cls==='warn'?col:'var(--acc)')+'" stroke-width="'+(cls==='warn'?4:2)+'"/>';
+    // 牆號在外側、板條寬在內側
+    const ox=-nx*14,oy=-ny*14,ix=nx*14,iy=ny*14;
+    g+='<text x="'+(mx2+ox)+'" y="'+(my2+oy+4)+'" text-anchor="middle" font-size="11" fill="var(--sub)">牆'+(i+1)+'</text>';
+    if(piece!==null)g+='<text x="'+(mx2+ix)+'" y="'+(my2+iy+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+col+'">'+piece+'</text>';
+    rowsH+='<tr><td>牆 '+(i+1)+'</td><td class="r">'+DIRS[dx>0?'R':dx<0?'L':dy>0?'D':'U'][2]+' '+rd(L)+'</td><td class="r">'+(piece===null?'—':piece+' cm')+'</td><td class="r '+cls+'">'+st+'</td></tr>';
+    if(st==='接近整板')rowsH+='<tr><td colspan="4" class="note warn" style="padding-top:0">只比整板少 '+rd(S-piece)+' cm，很難裁；牆面不平時可能有地方比整板還寬、蓋不滿。建議改排板方式讓這面牆的板條變小。</td></tr>';
+    if(st==='太窄')rowsH+='<tr><td colspan="4" class="note warn" style="padding-top:0">可改選其他排板方式，或與旁邊整板合併平分，各 '+rd((piece+S)/2)+' cm。</td></tr>';
   });
-  bs.forEach(b=>{
-    rows[b.id]=[];
-    const sides=[['左側','x',b.x,b.x-0.5,b.y+b.h/2,0],['右側','x',b.x+b.w,b.x+b.w+0.5,b.y+b.h/2,1],['上側','y',b.y,b.y-0.5,b.x+b.w/2,0],['下側','y',b.y+b.h,b.y+b.h+0.5,b.x+b.w/2,1]];
-    sides.forEach(([nm,ax,co,out,mid,hi])=>{
-      const px=ax==='x'?out:mid,py=ax==='x'?mid:out;
-      if(bs.some(o=>o!==b&&px>o.x&&px<o.x+o.w&&py>o.y&&py<o.y+o.h))return;
-      const X=co-(ax==='x'?minX:minY),l=loc(ax==='x'?xs:ys,X);
-      if(l.ex)return;
-      const piece=rd(hi?X-l.g:l.g2-X),bw=rd(l.g2-l.g);
-      let st,cls;
-      if(piece<minE){st='太小';cls='warn';}else if(piece>maxE){st='太大';cls='warn';}else{st='正常';cls='ok';}
-      rows[b.id].push({nm,piece,bw,st,cls});
-      const col=cls==='warn'?'var(--warn)':'var(--ok)',sw=cls==='warn'?4:2.5;
-      let s1,s2,tx,ty,an='middle';
-      if(ax==='x'){s1=T(co,b.y);s2=T(co,b.y+b.h);tx=s1[0]+(hi?-4:4);ty=(s1[1]+s2[1])/2;an=hi?'end':'start';}
-      else{s1=T(b.x,co);s2=T(b.x+b.w,co);tx=(s1[0]+s2[0])/2;ty=s1[1]+(hi?-5:12);}
-      g+='<line x1="'+s1[0]+'" y1="'+s1[1]+'" x2="'+s2[0]+'" y2="'+s2[1]+'" stroke="'+col+'" stroke-width="'+sw+'" pointer-events="none"/>';
-      g+='<text x="'+tx+'" y="'+ty+'" text-anchor="'+an+'" font-size="10" font-weight="600" fill="'+col+'" pointer-events="none">'+piece+'</text>';
-    });
-  });
+  const[s1,s2]=T(0,0);g+='<circle cx="'+s1+'" cy="'+s2+'" r="4" fill="var(--ok)"/>';
   cv.innerHTML=g;
-  let h='<div class="card"><h2>整體外框 '+rd(W)+' × '+rd(H)+' cm</h2>';
-  {const A=bs.reduce((s,b)=>s+b.w*b.h,0)/10000;h+='<div class="big"><span>實際天花板面積（各區塊加總）</span><b>'+rd(A)+' m²（'+rd(A/3.3058)+' 坪）</b></div>';}
-  if(W>=S&&H>=S){h+='<div class="note" style="margin-top:0">寬度方向邊板 '+calc(W,S,minE,aw).edge+' cm，長度方向邊板 '+calc(H,S,minE,al).edge+' cm（圖上數字為各牆靠牆板條寬，綠色正常、橘色需注意）。</div>';}
-  else h+='<div class="note warn">外框不足一塊整板。</div>';
-  h+='</div>';
-  h+=matHTML('材料用量（整體外框）',mat(bs,xs,ys,minX,minY,S));
-  bs.forEach(b=>{
-    const r=rows[b.id];
-    h+='<div class="card"><h2>'+b.n.replace(/</g,'&lt;')+'　'+b.w+' × '+b.h+' cm</h2>';
-    if(!r.length)h+='<div class="note ok">各外露牆面都剛好落在格線上，或與其他區塊相接。</div>';
-    r.forEach(x=>{h+='<div class="big"><span>'+x.nm+'靠牆板（原板 '+x.bw+'）</span><b class="'+x.cls+'">'+x.piece+' cm　'+x.st+'</b></div>';if(x.st==='太小')h+='<div class="note warn">'+x.nm+'：板條與旁邊整板合併再平分，兩塊各 '+rd((x.piece+S)/2)+' cm。</div>';});
-    h+='</div>';
-  });
+  const mm=mat(rects,xs,ys,minX,minY,S);
+  let h='<div class="card"><h2>結果</h2><div class="sum">'+
+    '<div><span>寬度方向邊板（基準空間）</span><b>'+(pw.sym?pw.a:pw.a+'／'+pw.b)+' cm</b></div>'+
+    '<div><span>長度方向邊板（基準空間）</span><b>'+(pd.sym?pd.a:pd.a+'／'+pd.b)+' cm</b></div>'+
+    '<div><span>板材（含損耗 '+(parseFloat($('ls').value)||0)+'%）</span><b>'+mjBom(mm)[0].q+' 塊</b></div>'+
+    '<div><span>天花板面積</span><b>'+rd(area/1e4/3.3058)+' 坪</b><span>'+rd(area/1e4)+' m²</span></div></div>'+
+    '<div class="legend"><span><i style="background:var(--card)"></i>整板</span><span><i style="background:var(--acc);opacity:.4"></i>裁切</span><span><i style="background:#f5c542"></i>中央（放燈）</span><span><i style="border:1.5px dashed var(--ok)"></i>置中基準</span></div>'+
+    '<table class="wt"><tr><th>牆</th><th class="r">方向・長度</th><th class="r">靠牆板條</th><th class="r">狀態</th></tr>'+rowsH+'</table>'+
+    '<div class="note">格線以「置中基準」空間對分後，延伸到整個房間；其他區域靠牆的板條寬度依此決定。</div></div>';
+  h+=matHTML('材料用量',mm);
   so.innerHTML=h;
+  if(mode==='poly')pub('mj','明架天花板',area/1e4/3.3058,mjBom(mm));
 }
-(function(){
-  const cv=document.getElementById('cv');
-  const pt=e=>{const p=cv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(cv.getScreenCTM().inverse());};
-  cv.addEventListener('pointerdown',e=>{
-    const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
-    const b=blocks.find(x=>String(x.id)===id);if(!b)return;
-    const bs=blocks.filter(x=>x.w>0&&x.h>0);
-    const minX=Math.min(...bs.map(x=>x.x)),minY=Math.min(...bs.map(x=>x.y));
-    const W=Math.max(...bs.map(x=>x.x+x.w))-minX,H=Math.max(...bs.map(x=>x.y+x.h))-minY;
-    view={minX,minY,sc:Math.min(320/W,260/H)};
-    const p=pt(e);drag={b,px:p.x,py:p.y,x0:b.x,y0:b.y};
-    cv.setPointerCapture(e.pointerId);
-  });
-  cv.addEventListener('pointermove',e=>{
-    if(!drag)return;
-    const p=pt(e);
-    drag.b.x=Math.round((drag.x0+(p.x-drag.px)/view.sc)/5)*5;
-    drag.b.y=Math.round((drag.y0+(p.y-drag.py)/view.sc)/5)*5;
-    sync(drag.b);draw();
-  });
-  const end=()=>{if(drag){drag=null;view=null;draw();}};
-  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-})();
-['w','d','s','m','mx','ls','ml','ll','hs','hl','hr','he','md'].forEach(id=>document.getElementById(id).addEventListener('input',run));
-document.getElementById('aw').addEventListener('change',run);
-document.getElementById('al').addEventListener('change',run);
-document.getElementById('add').onclick=addSeg;
-document.getElementById('kp').addEventListener('change',()=>{document.querySelectorAll('.hx').forEach(e=>{e.style.display=document.getElementById('kp').checked?'':'none';});run();});
-addSeg();
+IDS.forEach(id=>$(id).addEventListener(id==='md'?'change':'input',run));
+$('add').onclick=addWall;$('close').onclick=autoClose;
+$('ref').addEventListener('change',()=>{refKey=$('ref').value;draw();});
+document.querySelectorAll('.tpl button').forEach(b=>b.onclick=()=>{segs=TPL[b.dataset.t].map(([d,l])=>({d,l}));refKey='';buildSegs();draw();});
+const applyKp=()=>document.querySelectorAll('.hx').forEach(e=>{e.style.display=$('kp').checked?'':'none';});
+$('kp').addEventListener('change',()=>{applyKp();run();});
+document.querySelectorAll('.segc button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+document.addEventListener('focusin',e=>{if(e.target.matches('input[type=number]'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
+const DEF={};IDS.forEach(i=>DEF[i]=$(i).value);CKS.forEach(i=>DEF[i]=$(i).checked);
+let rsT=0;
+$('reset').onclick=()=>{
+  const b=$('reset');
+  if(!rsT){b.textContent='再按一次確認清除所有輸入';rsT=setTimeout(()=>{rsT=0;b.textContent='全部重設';},3000);return;}
+  clearTimeout(rsT);rsT=0;b.textContent='全部重設';
+  IDS.forEach(i=>$(i).value=DEF[i]);CKS.forEach(i=>$(i).checked=DEF[i]);
+  sch={w:'auto',d:'auto'};segs=TPL.L.map(([d,l])=>({d,l}));refKey='';buildSegs();applyKp();setMode('rect');
+};
+restore();
+buildSegs();
+applyKp();setMode(mode);
+
+(function(){const d=document.getElementById('help');try{if(!localStorage.getItem('help_mj')){d.open=true;localStorage.setItem('help_mj','1')}}catch(e){}})();
 <\/script>
 </body>
 </html>
@@ -362,6 +540,7 @@ addSeg();
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>輕鋼架暗架材料計算</title>
 <style>
+[hidden]{display:none!important}
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--ac:#2b6cb0;--warn:#c05621;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b5;--bd:#2d3441;--ac:#63a4ee;--warn:#f6ad55}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -382,46 +561,89 @@ button.del{border-color:var(--warn);color:var(--warn)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
 th{color:var(--mut);font-weight:500;font-size:12.5px}
-td.n,th.n{text-align:right}
+td.n,th.n{text-align:right;white-space:nowrap}
+.hd button{white-space:nowrap;flex:none}
 .big{font-size:22px;font-weight:700;color:var(--ac)}
 .note{font-size:12.5px;color:var(--mut);margin-top:8px}
 .warn{color:var(--warn);font-size:13px;margin-top:6px}
 .wrap{overflow-x:auto}
 .tag{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:1px 6px;margin:2px 3px 2px 0;font-size:12.5px}
-svg{width:100%;max-height:340px;display:block;touch-action:none;user-select:none;-webkit-user-select:none}svg [data-r]{cursor:grab}svg line{vector-effect:non-scaling-stroke;stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+details>summary{font-weight:600;cursor:pointer;list-style:none;font-size:15px}
+details>summary::before{content:'▸ ';color:var(--ac)}details[open]>summary::before{content:'▾ '}
+details[open]>summary{margin-bottom:8px}
+#add{width:100%;padding:11px;border-style:dashed;font-size:15px}
+.addh{border-style:dashed}
+
+:root{--ok:#1a7f4b}@media (prefers-color-scheme:dark){:root{--ok:#4cc38a}}
+.ok{color:var(--ok)}
+svg.pv{width:100%;max-height:340px;display:block;margin-top:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+svg .lv{stroke:var(--ac);stroke-opacity:.35;stroke-width:1}svg .cb{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+.tpl{display:flex;gap:6px;margin:4px 0 4px}.tpl button{flex:1;padding:7px 2px;font-size:13.5px;border-color:var(--bd);color:var(--tx)}
+.wrow{display:flex;align-items:center;gap:8px;margin-top:8px}.wrow .wn{width:40px;font-size:12.5px;color:var(--mut);flex:none}
+.wrow .dir{flex:none;width:70px;padding:8px 2px;font-weight:600}.wrow input{flex:1;margin:0}.wrow .rm{flex:none;border-color:var(--bd);color:var(--mut);padding:8px 12px}
+.two{display:flex;gap:8px;margin-top:10px}.two button{flex:1;border-style:dashed}
+.vf{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px}
+.vf .hd select{width:auto;margin:0;font-weight:600}
+.hole{border-top:1px dashed var(--bd);margin-top:10px;padding-top:10px}
 </style>
 </head>
 <body>
 <h1>輕鋼架暗架材料計算</h1>
+<details class="card" id="help" style="padding:12px 14px"><summary>📖 使用說明</summary><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li style="margin-bottom:4px">每個空間從左上角綠點開始順時針，一面牆填一個長度（可先點樣板再改數字）；有好幾間就按「新增空間」。</li><li style="margin-bottom:4px">選百葉走向；有檢修孔就按「＋檢修孔」，填大小與距綠點的位置。</li><li style="margin-bottom:4px">有跌級、包樑、窗簾盒、間接照明，就在「立面／高低差」加一筆；骨架用什麼料，在「立面做法」依現場選。</li><li style="margin-bottom:4px">材料長度、間距在「進階」修改。結果會自動帶到「報價」。</li></ol><div style="font-size:12.5px;opacity:.7;margin-top:6px">所有輸入會自動存在這支手機／電腦上，關掉再開還在。</div></details>
 
 <div class="card">
-<h2>天花板區域（單位：公分）</h2>
-<div class="note" style="margin:0 0 10px">每個矩形是一個區域，用「X、Y 位置」（左上角座標）把區域拼成 L 型、T 型等形狀。長度＝X 方向，寬度＝Y 方向。相鄰區域貼齊時，中間的牆不會算七字。</div>
-<div class="card" style="background:var(--bg)">
-<h2 style="margin-bottom:6px">匯入設計圖資料</h2>
+<h2>天花板空間（單位：公分）</h2>
+<div class="note" style="margin:0 0 10px">每個空間從<b>左上角</b>（綠點）開始，順時針沿牆走，依序填每面牆的長度；按箭頭切換方向。L 型等不規則空間直接一個空間畫完。圖中淡藍線是百葉、橘虛線是加強橫柱。</div>
+<details class="card" style="background:var(--bg)">
+<summary>📐 從設計圖匯入（選用）</summary>
 <div class="note" style="margin:0 0 8px">① 按「複製提示詞」 ② 到 Claude 貼上提示詞並附上設計圖 ③ 把 Claude 回覆的資料貼到下方，按「匯入」</div>
 <button id="cpPrompt">複製提示詞</button>
 <textarea id="impTxt" rows="5" placeholder="貼上 Claude 回覆的資料" style="width:100%;margin-top:8px;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:14px"></textarea>
-<button id="impGo" style="margin-top:8px">匯入並建立區域</button>
+<button id="impGo" style="margin-top:8px">匯入並建立空間</button>
 <div id="impMsg" class="note"></div>
-</div>
+</details>
 <div class="card" id="aiCard" hidden style="background:var(--bg)">
 <h2 style="margin-bottom:6px">上傳設計圖自動辨識</h2>
 <input id="planFile" type="file" accept="image/*">
-<button id="planGo" style="margin-top:8px">辨識並建立區域</button>
+<button id="planGo" style="margin-top:8px">辨識並建立空間</button>
 <div id="planMsg" class="note"></div>
 </div>
 <div id="regs"></div>
-<button id="add">＋ 新增區域</button>
-<div id="prev" style="margin-top:12px"></div>
+<button id="add">＋ 新增空間</button>
 <div id="ovwarn"></div>
 </div>
 
 <div class="card">
-<h2>共用設定</h2>
+<h2>立面／高低差（選用）</h2>
+<div class="note" style="margin:0 0 6px">跌級、包樑、窗簾盒、間接照明等垂直面，一段加一筆。骨架用什麼料，在下方「立面做法」依現場選。</div>
+<div id="vfs"></div>
+<button id="addv" style="width:100%;padding:11px;border-style:dashed;font-size:15px;margin-top:8px">＋ 新增立面</button>
+<details style="margin-top:12px"><summary>立面做法（依現場選擇）</summary>
+<div class="grid">
+<label>直向骨架用料<select id="vm"><option value="b">百葉裁短料</option><option value="c">加強橫柱料</option><option value="k">角材</option><option value="s">C 型立柱</option></select></label>
+<label>直向骨架間距 (cm)<input id="vs" type="number" inputmode="decimal" value="40"></label>
+<label>上下緣用料<select id="vr"><option value="b">百葉</option><option value="a">七字收邊</option><option value="u">U 槽</option><option value="n">不另計</option></select></label>
+<label>沿立面加吊筋<select id="vh"><option value="1">要</option><option value="0">不要</option></select></label>
+<label class="o-k">角材單支長 (cm)<input id="vkl" type="number" inputmode="decimal" value="360"></label>
+<label class="o-s">C 型立柱單支長 (cm)<input id="vsl" type="number" inputmode="decimal" value="300"></label>
+<label class="o-u">U 槽單支長 (cm)<input id="vul" type="number" inputmode="decimal" value="300"></label>
+</div>
+<label class="chk"><input id="vg" type="checkbox">外角加護角</label>
+<div class="grid o-g" style="margin-top:8px"><label>護角單支長 (cm)<input id="vgl" type="number" inputmode="decimal" value="240"></label></div>
+<div class="note">底板骨架一律用百葉，間距同天花板。立面板與底板面積會併入封面板片數。</div>
+</details>
+</div>
+
+<div class="card">
+<h2>基本設定（公分）</h2>
 <div class="grid">
 <label>百葉間距<input id="sp" type="number" inputmode="decimal" value="30.5" step="0.5"></label>
 <label>完成面到頂高度<input id="H" type="number" inputmode="decimal" value="40"></label>
+</div>
+<label class="chk"><input id="reuse" type="checkbox" checked>餘料重複利用（各區域合併計算）</label>
+<label style="margin-top:8px">餘料短於幾 cm 就當廢料、不再使用<input id="minu" type="number" inputmode="decimal" value="60"></label>
+<details style="margin-top:12px"><summary>材料規格、間距與損耗（進階）</summary>
+<div class="grid" style="margin-top:8px">
 <label>吊筋加長<input id="ext" type="number" inputmode="decimal" value="10"></label>
 <label>加強橫柱接長重疊<input id="ov" type="number" value="20"></label>
 <label>百葉 短<input id="b8" type="number" value="242.4"></label>
@@ -442,13 +664,15 @@ svg{width:100%;max-height:340px;display:block;touch-action:none;user-select:none
 <label class="chk"><input id="ub12" type="checkbox" checked>百葉 使用長料</label>
 <label class="chk"><input id="uc8" type="checkbox" checked>加強橫柱 使用短料</label>
 <label class="chk"><input id="uc12" type="checkbox" checked>加強橫柱 使用長料</label>
-<label class="chk"><input id="reuse" type="checkbox" checked>餘料重複利用（各區域合併計算）</label>
 <div class="note">預設 8尺=242.4、12尺=363.6 cm。百葉用專用插件接長不計重疊；加強橫柱不足時兩支重疊對鎖。</div>
+</details>
 </div>
 
 <div id="out"></div>
+<button id="reset" style="width:100%;margin:4px 0 20px;border-color:var(--bd);color:var(--mut);padding:12px">全部重設</button>
 
 <script>
+const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const $=id=>document.getElementById(id), num=id=>parseFloat($(id).value)||0, E=1e-6;
 const f=x=>(Math.round(x*10)/10).toString();
 
@@ -466,7 +690,7 @@ function pack(pieces,stocks,reuse){
   const bars=[];pieces=[...pieces].sort((a,b)=>b-a);
   for(const p of pieces){
     let best=null;
-    if(reuse) for(const b of bars) if(b.rem>=p-E&&(!best||b.rem<best.rem)) best=b;
+    const mu=num('minu');if(reuse) for(const b of bars) if(b.rem>=mu-E&&b.rem>=p-E&&(!best||b.rem<best.rem)) best=b;
     if(!best){
       const s=stocks.find(x=>x>=p-E)||stocks[stocks.length-1];
       best={size:s,rem:s,cuts:[]};bars.push(best);
@@ -487,285 +711,754 @@ function sec(title,r,extra){
   <details><summary class="note">裁切明細</summary><div class="wrap">${cuts(r.bars)}</div></details></div>`;
 }
 
-// ---- 區域 UI ----
-let cnt=0;
-function addRegion(d){
-  cnt++;
-  d=Object.assign({name:'區域 '+cnt,x:0,y:0,w:300,h:300,dir:'L'},d||{});if(!d.name)d.name='區域 '+cnt;
+function pub(k,label,area,items,extra){const d={k,label,area,items,extra:extra||[],t:Date.now()};try{localStorage.setItem('bom_'+k,JSON.stringify(d))}catch(e){}try{(parent.BOM=parent.BOM||{})[k]=d;parent.onBOM&&parent.onBOM(k)}catch(e){}}
+// ---- 空間（沿牆輸入）----
+const DIRS={R:[1,0,'→','右'],D:[0,1,'↓','下'],L:[-1,0,'←','左'],U:[0,-1,'↑','上']},FLIP={R:'L',L:'R',D:'U',U:'D'},TURN={R:'D',D:'L',L:'U',U:'R'};
+const TPL={R:[['R',500],['D',400],['L',500],['U',400]],
+  L:[['R',356],['D',430],['R',300],['D',400],['L',300],['U',267],['L',356],['U',563]],
+  U:[['R',600],['D',400],['L',200],['U',200],['L',200],['D',200],['L',200],['U',400]],
+  T:[['R',600],['D',200],['L',200],['D',300],['L',200],['U',300],['L',200],['U',200]]};
+const rect=(w,h)=>[['R',w],['D',h],['L',w],['U',h]].map(([d,l])=>({d,l}));
+let rooms=[],rcnt=0;
+const mk=(o)=>{rcnt++;return Object.assign({name:'空間 '+rcnt,dir:'L',segs:TPL.R.map(([d,l])=>({d,l})),holes:[]},o||{})};
+function vtx(segs){let x=0,y=0;const p=[[0,0]];segs.forEach(s=>{const v=DIRS[s.d],l=+s.l||0;x=Math.round((x+v[0]*l)*100)/100;y=Math.round((y+v[1]*l)*100)/100;p.push([x,y])});return p}
+function inPoly(px,py,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)c=!c}return c}
+function hsegs(Q,y){const xs=[];for(let i=0;i<Q.length;i++){const[a,b]=Q[i],[c,d]=Q[(i+1)%Q.length];if((b>y)!==(d>y))xs.push(a+(c-a)*(y-b)/(d-b))}xs.sort((p,q)=>p-q);const o=[];for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>E)o.push([xs[i],xs[i+1]]);return o}
+function vsegs(Q,x){return hsegs(Q.map(([a,b])=>[b,a]),x)}
+
+const VT={step:{n:'跌級',f:1,b:0,d:'一道立面，無底板'},beam:{n:'包樑',f:2,b:1,d:'兩側立面＋底板'},cur:{n:'窗簾盒',f:1,b:1,d:'一道立面＋底板（另一側靠牆）'},cove:{n:'間接照明',f:1,b:1,d:'一道立面＋底板（燈槽）'},cus:{n:'自訂',f:0,b:0,d:'自行選立面數與是否有底板'}};
+let vfs=[];
+function vfShape(v){const t=VT[v.t]||VT.step;return v.t==='cus'?{f:+v.f||1,b:!!v.bot}:{f:t.f,b:!!t.b}}
+function renderVfs(){
+  $('vfs').innerHTML=vfs.map((v,i)=>{const sh=vfShape(v);return `<div class="vf" data-i="${i}"><div class="hd"><select class="vt">${Object.entries(VT).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('')}</select><span class="note" style="margin:0;flex:1">${VT[v.t].d}</span><button class="del">刪除</button></div>
+  <div class="grid"><label>長度（沿牆）<input data-k="L" type="number" inputmode="decimal" value="${v.L}"></label><label>高度（落差）<input data-k="H" type="number" inputmode="decimal" value="${v.H}"></label>
+  ${sh.b?`<label>底寬<input data-k="B" type="number" inputmode="decimal" value="${v.B}"></label>`:''}
+  ${v.t==='cus'?`<label>立面數<select data-k="f"><option value="1">1 道</option><option value="2">2 道</option></select></label><label class="chk" style="margin-top:22px"><input data-k="bot" type="checkbox" ${v.bot?'checked':''}>有底板</label>`:''}</div></div>`}).join('');
+  $('vfs').querySelectorAll('.vf').forEach(el=>{const v=vfs[+el.dataset.i];
+    el.querySelector('.vt').value=v.t;
+    el.querySelector('.vt').addEventListener('change',e=>{v.t=e.target.value;renderVfs();calc()});
+    el.querySelector('.del').onclick=()=>{vfs.splice(+el.dataset.i,1);renderVfs();calc()};
+    const fs=el.querySelector('[data-k="f"]');if(fs)fs.value=String(v.f||1);
+    el.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener(inp.tagName==='SELECT'||inp.type==='checkbox'?'change':'input',()=>{const k=inp.dataset.k;v[k]=inp.type==='checkbox'?inp.checked:(parseFloat(inp.value)||0);if(k==='bot'){renderVfs()}calc()}));
+  });
+}
+$('addv').onclick=()=>{vfs.push({t:'step',L:300,H:30,B:30,f:1,bot:false});renderVfs();calc()};
+function vOpts(){const m=$('vm').value,r=$('vr').value;document.querySelectorAll('.o-k').forEach(e=>e.hidden=m!=='k');document.querySelectorAll('.o-s').forEach(e=>e.hidden=m!=='s');document.querySelectorAll('.o-u').forEach(e=>e.hidden=r!=='u');document.querySelectorAll('.o-g').forEach(e=>e.hidden=!$('vg').checked)}
+['vm','vr','vh','vg'].forEach(i=>$(i).addEventListener('change',()=>{vOpts();calc()}));
+function rerender(){
+  const box=$('regs');box.innerHTML='';
+  rooms.forEach((r,i)=>box.appendChild(roomEl(r,i)));
+  calc();
+}
+function roomEl(r,i){
   const el=document.createElement('div');el.className='card reg';el.style.background='var(--bg)';
-  el.innerHTML=`<div class="hd"><input class="rn" value="${d.name}"><button class="del">刪除</button></div>
-  <div class="grid">
-  <label>長度（X 方向）<input class="rw" type="number" inputmode="decimal" value="${d.w}"></label>
-  <label>寬度（Y 方向）<input class="rh" type="number" inputmode="decimal" value="${d.h}"></label>
-  <label>X 位置（左上角）<input class="rx" type="number" inputmode="decimal" value="${d.x}"></label>
-  <label>Y 位置（左上角）<input class="ry" type="number" inputmode="decimal" value="${d.y}"></label>
-  <label>百葉走向<select class="rd"><option value="L">沿長度（X）</option><option value="W">沿寬度（Y）</option></select></label>
-  </div><div class="holes"></div><button class="addh" style="margin-top:10px">＋ 檢修孔</button>`;
-  el.querySelector('.rd').value=d.dir;
-  el.querySelector('.addh').onclick=()=>{addHole(el);calc()};
-  (d.holes||[]).forEach(h=>addHole(el,h));
-  el.querySelector('.del').onclick=()=>{if(document.querySelectorAll('.reg').length>1){el.remove();calc()}};
-  el.addEventListener('input',calc);
-  $('regs').appendChild(el);
+  el.innerHTML=`<div class="hd"><input class="rn" value="${esc(r.name)}"><button class="del">刪除</button></div>
+  <div class="tpl"><button data-t="R">▭ 矩形</button><button data-t="L">L 型</button><button data-t="U">凹型</button><button data-t="T">T 型</button></div>
+  <svg class="pv" viewBox="0 0 10 10"></svg><div class="cls note"></div>
+  <div class="walls">${r.segs.map((s,j)=>`<div class="wrow" data-j="${j}"><span class="wn">牆 ${j+1}</span><button class="dir">${DIRS[s.d][2]} ${DIRS[s.d][3]}</button><input class="wl" type="number" inputmode="decimal" value="${s.l}"><button class="rm">✕</button></div>`).join('')}</div>
+  <div class="two"><button class="addw">＋ 加一面牆</button><button class="auto">自動補齊</button></div>
+  <label style="margin-top:10px">百葉走向<select class="rd"><option value="L">沿左右（↔）</option><option value="W">沿上下（↕）</option></select></label>
+  <div class="holes">${r.holes.map((o,j)=>`<div class="hole" data-j="${j}"><div class="hd"><span class="note" style="margin:0">檢修孔 ${j+1}（位置從綠點起算）</span><button class="del hdel">刪除</button></div><div class="grid">
+   <label>寬（左右）<input data-k="w" type="number" inputmode="decimal" value="${o.w}"></label><label>長（上下）<input data-k="h" type="number" inputmode="decimal" value="${o.h}"></label>
+   <label>距綠點往右<input data-k="x" type="number" inputmode="decimal" value="${o.x}"></label><label>距綠點往下<input data-k="y" type="number" inputmode="decimal" value="${o.y}"></label></div></div>`).join('')}</div>
+  <button class="addh" style="margin-top:10px">＋ 檢修孔</button>`;
+  el.querySelector('.rd').value=r.dir;
+  el.querySelector('.rn').addEventListener('input',e=>{r.name=e.target.value;calc()});
+  el.querySelector('.del').onclick=()=>{if(rooms.length>1){rooms.splice(i,1);rerender()}};
+  el.querySelectorAll('.tpl button').forEach(b=>b.onclick=()=>{r.segs=TPL[b.dataset.t].map(([d,l])=>({d,l}));rerender()});
+  el.querySelectorAll('.wrow').forEach(w=>{const s=r.segs[+w.dataset.j];
+    w.querySelector('.dir').onclick=()=>{s.d=FLIP[s.d];rerender()};
+    w.querySelector('.wl').addEventListener('input',e=>{s.l=parseFloat(e.target.value)||0;calc()});
+    w.querySelector('.rm').onclick=()=>{r.segs.splice(+w.dataset.j,1);rerender()};});
+  el.querySelector('.addw').onclick=()=>{const l=r.segs[r.segs.length-1];r.segs.push({d:l?TURN[l.d]:'R',l:100});rerender()};
+  el.querySelector('.auto').onclick=()=>{const p=vtx(r.segs),[x,y]=p[p.length-1];
+    const H=Math.abs(x)>=0.5?{d:x>0?'L':'R',l:Math.abs(x)}:null,V=Math.abs(y)>=0.5?{d:y>0?'U':'D',l:Math.abs(y)}:null,l=r.segs[r.segs.length-1],lastH=l&&(l.d==='R'||l.d==='L');
+    (lastH?[V,H]:[H,V]).forEach(s=>s&&r.segs.push(s));rerender()};
+  el.querySelector('.rd').addEventListener('change',e=>{r.dir=e.target.value;calc()});
+  el.querySelectorAll('.hole').forEach(h=>{const o=r.holes[+h.dataset.j];
+    h.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{o[inp.dataset.k]=parseFloat(inp.value)||0;calc()}));
+    h.querySelector('.hdel').onclick=()=>{r.holes.splice(+h.dataset.j,1);rerender()};});
+  el.querySelector('.addh').onclick=()=>{r.holes.push({w:60,h:60,x:100,y:100});rerender()};
+  return el;
 }
-function addHole(el,h){
-  h=Object.assign({w:60,h:60,x:100,y:100},h||{});
-  const d=document.createElement('div');d.className='hole';d.style.cssText='border-top:1px dashed var(--bd);margin-top:10px;padding-top:10px';
-  d.innerHTML=`<div class="hd"><span class="note" style="margin:0">檢修孔（位置為區域內座標）</span><button class="del">刪除</button></div><div class="grid">
-  <label>長度（X）<input class="hw" type="number" inputmode="decimal" value="${h.w}"></label>
-  <label>寬度（Y）<input class="hh" type="number" inputmode="decimal" value="${h.h}"></label>
-  <label>X 位置<input class="hx" type="number" inputmode="decimal" value="${h.x}"></label>
-  <label>Y 位置<input class="hy" type="number" inputmode="decimal" value="${h.y}"></label></div>`;
-  d.querySelector('.del').onclick=()=>{d.remove();calc()};
-  el.querySelector('.holes').appendChild(d);
-}
-function getRegs(){
-  return [...document.querySelectorAll('.reg')].map((e,i)=>({i,
-    name:e.querySelector('.rn').value||'區域',
-    w:+e.querySelector('.rw').value||0,h:+e.querySelector('.rh').value||0,
-    x:+e.querySelector('.rx').value||0,y:+e.querySelector('.ry').value||0,
-    dir:e.querySelector('.rd').value,
-    holes:[...e.querySelectorAll('.hole')].map((h,j)=>({i:j,w:+h.querySelector('.hw').value||0,h:+h.querySelector('.hh').value||0,x:+h.querySelector('.hx').value||0,y:+h.querySelector('.hy').value||0})).filter(o=>o.w>0&&o.h>0)})).filter(r=>r.w>0&&r.h>0);
-}
-$('add').onclick=()=>{
-  const R=getRegs();const x=R.length?Math.max(...R.map(r=>r.x+r.w)):0;
-  addRegion({x,y:R.length?R[R.length-1].y:0,w:300,h:300});calc();
-};
+$('add').onclick=()=>{rooms.push(mk());rerender()};
 
-// ---- 外牆（聯集外框）----
-function walls(R){
-  const xs=[...new Set(R.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b);
-  const ys=[...new Set(R.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
-  const fill=(i,j)=>{if(i<0||j<0||i>=xs.length-1||j>=ys.length-1)return false;
-    const cx=(xs[i]+xs[i+1])/2,cy=(ys[j]+ys[j+1])/2;
-    return R.some(r=>cx>r.x&&cx<r.x+r.w&&cy>r.y&&cy<r.y+r.h)};
-  const segs={};
-  const put=(k,a,b)=>{(segs[k]=segs[k]||[]).push([a,b])};
-  for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){
-    if(!fill(i,j))continue;
-    if(!fill(i-1,j))put('V'+xs[i]+'L',ys[j],ys[j+1]);
-    if(!fill(i+1,j))put('V'+xs[i+1]+'R',ys[j],ys[j+1]);
-    if(!fill(i,j-1))put('H'+ys[j]+'U',xs[i],xs[i+1]);
-    if(!fill(i,j+1))put('H'+ys[j+1]+'D',xs[i],xs[i+1]);
-  }
-  const runs=[];
-  for(const k in segs){
-    const s=segs[k].sort((a,b)=>a[0]-b[0]);let cur=[...s[0]];
-    for(let n=1;n<s.length;n++){if(s[n][0]<=cur[1]+E)cur[1]=Math.max(cur[1],s[n][1]);else{runs.push(cur[1]-cur[0]);cur=[...s[n]]}}
-    runs.push(cur[1]-cur[0]);
-  }
-  return runs;
-}
-
-// ---- 預覽 ----
-let drag=null,view=null,raf=0,last=null;
-const svgOf=()=>$('prev').querySelector('svg');
-const svgPt=ev=>{const s=svgOf(),p=s.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(s.getScreenCTM().inverse())};
-
-$('prev').addEventListener('pointerdown',ev=>{
-  const t=ev.target.closest('[data-r]');if(!t)return;
-  const ri=+t.dataset.r,reg=document.querySelectorAll('.reg')[ri];if(!reg)return;
-  const isH=t.dataset.h!==undefined,hole=isH?reg.querySelectorAll('.hole')[+t.dataset.h]:null;
-  if(isH&&!hole)return;
-  const s=svgOf(),kx=isH?hole.querySelector('.hx'):reg.querySelector('.rx'),ky=isH?hole.querySelector('.hy'):reg.querySelector('.ry');
-  drag={reg,hole,isH,kx,ky,idx:ri,el:isH?t:s.querySelector(`[data-g="${ri}"]`),p0:svgPt(ev),
-    x0:+kx.value||0,y0:+ky.value||0,thr:10/s.getScreenCTM().a,
-    w:+reg.querySelector('.rw').value||0,h:+reg.querySelector('.rh').value||0,
-    hw:isH?(+hole.querySelector('.hw').value||0):0,hh:isH?(+hole.querySelector('.hh').value||0):0,
-    O:isH?[]:getRegs().filter(r=>r.i!==ri)};
-  drag.el.setAttribute('opacity','.8');
-  ev.preventDefault();
-});
-function applyDrag(){
-  raf=0;if(!drag||!last)return;
-  const d=drag,p=svgPt(last),vbx=svgOf().viewBox.baseVal;
-  let x=Math.round(d.x0+p.x-d.p0.x),y=Math.round(d.y0+p.y-d.p0.y),gx=null,gy=null;
-  const near=(cands,v,ks)=>{let best=null;for(const c of cands)for(const k of ks){const e=c-(v+k);if(Math.abs(e)<d.thr&&(best===null||Math.abs(e)<Math.abs(best.e)))best={e,line:c}}return best};
-  if(d.isH){
-    x=Math.max(0,Math.min(x,d.w-d.hw));y=Math.max(0,Math.min(y,d.h-d.hh));
-    const sx=near([0,(d.w-d.hw)/2,d.w-d.hw],x,[0]),sy=near([0,(d.h-d.hh)/2,d.h-d.hh],y,[0]);
-    if(sx)x+=sx.e;if(sy)y+=sy.e;
-  }else{
-    const sx=near(d.O.flatMap(o=>[o.x,o.x+o.w]),x,[0,d.w]),sy=near(d.O.flatMap(o=>[o.y,o.y+o.h]),y,[0,d.h]);
-    if(sx){x+=sx.e;gx=sx.line}if(sy){y+=sy.e;gy=sy.line}
-  }
-  d.el.setAttribute('transform',`translate(${x-d.x0} ${y-d.y0})`);
-  d.kx.value=x;d.ky.value=y;
-  const g=svgOf().querySelector('#guides');
-  g.innerHTML=(gx!==null?`<line x1="${gx}" x2="${gx}" y1="${vbx.y}" y2="${vbx.y+vbx.height}"/>`:'')+(gy!==null?`<line y1="${gy}" y2="${gy}" x1="${vbx.x}" x2="${vbx.x+vbx.width}"/>`:'');
-}
-window.addEventListener('pointermove',ev=>{if(!drag)return;last=ev;if(!raf)raf=requestAnimationFrame(applyDrag)});
-const endDrag=()=>{if(!drag)return;if(raf){cancelAnimationFrame(raf);raf=0;applyDrag()}drag=null;calc()};
-window.addEventListener('pointerup',endDrag);
-window.addEventListener('pointercancel',endDrag);
-
-function unionArea(R){
-  const xs=[...new Set(R.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b);
-  const ys=[...new Set(R.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
-  let A=0;
-  for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){
-    const cx=(xs[i]+xs[i+1])/2,cy=(ys[j]+ys[j+1])/2;
-    if(R.some(r=>cx>r.x&&cx<r.x+r.w&&cy>r.y&&cy<r.y+r.h))A+=(xs[i+1]-xs[i])*(ys[j+1]-ys[j]);
-  }
-  return A;
-}
-function preview(R){
-  const x0=Math.min(...R.map(r=>r.x)),y0=Math.min(...R.map(r=>r.y));
-  const x1=Math.max(...R.map(r=>r.x+r.w)),y1=Math.max(...R.map(r=>r.y+r.h));
-  const m=Math.max(x1-x0,y1-y0),pad=m*0.3;
-  const fit={x:x0-pad,y:y0-pad,w:x1-x0+2*pad,h:y1-y0+2*pad};
-  // 視窗穩定：圖形仍在視窗內且大小合理時不重新縮放，避免放開滑鼠後畫面跳動
-  const bad=!view||x0<view.x||y0<view.y||x1>view.x+view.w||y1>view.y+view.h||(x1-x0)<view.w*0.25&&(y1-y0)<view.h*0.25;
-  if(bad)view=fit;
-  const fs=Math.max(view.w,view.h)/30;
-  const body=R.map(r=>`<g data-g="${r.i}"><rect data-r="${r.i}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="var(--ac)" fill-opacity=".22" stroke="var(--ac)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
-  <text x="${r.x+r.w/2}" y="${r.y+r.h/2}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" fill="var(--tx)" pointer-events="none">${r.name} ${r.dir==='L'?'↔':'↕'}</text>`+
-  r.holes.map(o=>`<rect data-r="${r.i}" data-h="${o.i}" x="${r.x+o.x}" y="${r.y+o.y}" width="${o.w}" height="${o.h}" fill="var(--warn)" fill-opacity=".3" stroke="var(--warn)" stroke-dasharray="4 3" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('')+`</g>`).join('');
-  $('prev').innerHTML=`<svg viewBox="${view.x} ${view.y} ${view.w} ${view.h}">${body}<g id="guides" pointer-events="none" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"></g></svg><div class="note">可直接拖動區域與檢修孔，靠近其他區域邊緣會自動吸附並顯示對齊線，放開後重新計算。↔ 百葉沿 X 方向，↕ 沿 Y 方向；橘色為檢修孔。</div>`;
-  svgOf().querySelectorAll('#guides').forEach(g=>g.setAttribute('style','vector-effect:non-scaling-stroke'));
-  let w='';
-  for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){
-    const a=R[i],b=R[j];
-    if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>E&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>E)
-      w+=`<div class="warn">⚠ 「${a.name}」與「${b.name}」範圍重疊，重疊處材料會重複計算，請調整位置。</div>`;
-  }
-  R.forEach(r=>r.holes.forEach(o=>{if(o.x<0||o.y<0||o.x+o.w>r.w+E||o.y+o.h>r.h+E)w+=`<div class="warn">⚠ 「${r.name}」有檢修孔超出區域範圍，請檢查位置。</div>`}));
-  $('ovwarn').innerHTML=w;
-}
+function saveAn(){try{localStorage.setItem('anState2',JSON.stringify({v:Object.fromEntries(SIDS.map(i=>[i,$(i).value])),c:Object.fromEntries(SCKS.map(i=>[i,$(i).checked])),rooms,vfs}))}catch(e){}}
+const SIDS=['minu','sp','H','ext','ov','b8','b12','c8','c12','ang','rs','re','he','hs','pl','pw','pp','hx','vm','vs','vr','vh','vkl','vsl','vul','vgl'],SCKS=['ub8','ub12','uc8','uc12','reuse','vg'];
 
 function calc(){
-  const R=getRegs();
-  if(!R.length){$('out').innerHTML='';$('prev').innerHTML='';return}
-  preview(R);
+  saveAn();
   const sp=num('sp')||30.5,H=num('H'),ext=num('ext'),he=num('he'),hs=num('hs')||90,rs=num('rs')||90,ov=num('ov'),reuse=$('reuse').checked,ang=num('ang');
   const bs=[$('ub8').checked&&num('b8'),$('ub12').checked&&num('b12')].filter(x=>x>0);
   const cs=[$('uc8').checked&&num('c8'),$('uc12').checked&&num('c12')].filter(x=>x>0);
+  const els=[...document.querySelectorAll('.reg')];
   if(!bs.length||!cs.length){$('out').innerHTML='<div class="card">請至少為百葉和加強橫柱各勾選一種材料規格。</div>';return}
-  const maxB=Math.max(...bs),maxC=Math.max(...cs),hl=H+ext;
-  let bp=[],cp=[],hp=[],info='',tB=0,tR=0,tH=0;
-  for(const r of R){
-    const Ld=r.dir==='L'?r.w:r.h, Lo=r.dir==='L'?r.h:r.w;
-    const nB=Math.max(1,Math.ceil(Lo/sp)-1);
-    for(let i=0;i<nB;i++)bp.push(...split(Ld,maxB));
-    const rowPos=positions(Ld,num('re'),rs),nR=rowPos.length;
-    for(let i=0;i<nR;i++)cp.push(...split(Lo,maxC,ov));
-    const hpos=positions(Lo,he,hs),nH=hpos.length*nR;
-    for(let i=0;i<nH;i++)hp.push(...split(hl,maxC));
-    // 檢修孔：開口兩側（百葉方向兩端）各補一支橫柱，每支 2 支吊筋；原橫柱列在 15 cm 內則視為已有
-    let hxn=0,hhn=0;
-    for(const o of r.holes){
-      const a=r.dir==='L'?o.x:o.y, b=a+(r.dir==='L'?o.w:o.h), sz=r.dir==='L'?o.h:o.w;
-      const len=Math.min(Lo,sz+2*num('hx'));
-      for(const edge of [a,b]){
-        if(rowPos.some(p=>Math.abs(p-edge)<=15))continue;
-        cp.push(...split(len,maxC,ov));hxn++;
-        for(let k=0;k<2;k++){hp.push(...split(hl,maxC));hhn++}
-      }
+  const maxB=Math.max(...bs),maxC=Math.max(...cs),hl=H+ext,bl=num('pl'),bw=num('pw'),lp=num('pp');
+  let bp=[],cp=[],hp=[],ap=[],info='',rowsA='',warn='',tB=0,tR=0,tH=0,area=0,holeA=0,byLayout=0,nW=0,per=0,ok=0;
+  rooms.forEach((r,ri)=>{
+    const el=els[ri];if(!el)return;
+    const P0=vtx(r.segs),end=P0[P0.length-1],closed=r.segs.length>=4&&Math.abs(end[0])<0.5&&Math.abs(end[1])<0.5;
+    const xsA=P0.map(p=>p[0]),ysA=P0.map(p=>p[1]),minX=Math.min(...xsA),minY=Math.min(...ysA),W=Math.max(...xsA)-minX,Hh=Math.max(...ysA)-minY;
+    const svg=el.querySelector('.pv'),cl=el.querySelector('.cls');
+    if(!(W>0&&Hh>0)){svg.innerHTML='';cl.innerHTML='';return}
+    const sc=Math.min(300/W,260/Hh),T=(x,y)=>[30+(x-minX)*sc,30+(y-minY)*sc];
+    svg.setAttribute('viewBox','0 0 '+(W*sc+60)+' '+(Hh*sc+60));
+    if(!closed){
+      cl.innerHTML='<span class="warn">⚠ 還沒回到起點：差 '+(Math.abs(end[0])>=0.5?(end[0]>0?'← ':'→ ')+Math.abs(end[0])+' cm ':'')+(Math.abs(end[1])>=0.5?(end[1]>0?'↑ ':'↓ ')+Math.abs(end[1])+' cm':'')+'，可按「自動補齊」。此空間暫不計算。</span>';
+      svg.innerHTML='<polyline points="'+P0.map(p=>T(...p).join(',')).join(' ')+'" fill="none" stroke="var(--ac)" stroke-width="2"/><circle cx="'+T(0,0)[0]+'" cy="'+T(0,0)[1]+'" r="5" fill="var(--ok)"/>';
+      warn+=`<div class="warn">⚠ 「${esc(r.name)}」形狀還沒閉合，未計入。</div>`;return;
     }
+    ok++;
+    const P=P0.slice(0,-1);
+    let A2=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A2+=p[0]*q[1]-q[0]*p[1]});
+    const A=Math.abs(A2)/2,ori=A2>0?1:-1;
+    cl.innerHTML='<span class="ok">✓ 已閉合，'+(A/1e4).toFixed(2)+' m²＝'+(A/1e4/3.30579).toFixed(2)+' 坪</span>';
+    // 轉成百葉沿 X 的座標
+    const sw=r.dir==='W',tr=([x,y])=>sw?[y,x]:[x,y],back=tr;
+    const Q=P.map(tr),qx=Q.map(p=>p[0]),qy=Q.map(p=>p[1]),qx0=Math.min(...qx),qx1=Math.max(...qx),qy0=Math.min(...qy),qy1=Math.max(...qy);
+    let g='',nB=0,nR=0,nH=0,hxn=0,hhn=0;
+    // 百葉
+    for(let y=qy0+sp;y<qy1-E;y+=sp)for(const[a,b]of hsegs(Q,y)){bp.push(...split(b-a,maxB));nB++;
+      const[p1,p2]=[back([a,y]),back([b,y])].map(p=>T(...p));g+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" class="lv"/>`}
+    // 加強橫柱與吊筋
+    const xpos=positions(qx1-qx0,num('re'),rs).map(v=>qx0+v);
+    for(const x of xpos)for(const[a,b]of vsegs(Q,x)){const len=b-a;cp.push(...split(len,maxC,ov));nR++;
+      const n=positions(len,he,hs).length;for(let k=0;k<n;k++)hp.push(...split(hl,maxC));nH+=n;
+      const[p1,p2]=[back([x,a]),back([x,b])].map(p=>T(...p));g+=`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" class="cb"/>`}
+    // 檢修孔
+    for(const o of r.holes){
+      if(!(o.w>0&&o.h>0))continue;
+      holeA+=o.w*o.h;
+      const cs4=[[o.x+1,o.y+1],[o.x+o.w-1,o.y+1],[o.x+1,o.y+o.h-1],[o.x+o.w-1,o.y+o.h-1]];
+      if(cs4.some(([x,y])=>!inPoly(x,y,P)))warn+=`<div class="warn">⚠ 「${esc(r.name)}」有檢修孔超出空間範圍，請檢查位置。</div>`;
+      const a=sw?o.y:o.x,b=a+(sw?o.h:o.w),sz=sw?o.w:o.h,len=Math.min(qy1-qy0,sz+2*num('hx'));
+      for(const edge of [a,b]){if(xpos.some(p=>Math.abs(p-edge)<=15))continue;cp.push(...split(len,maxC,ov));hxn++;for(let k=0;k<2;k++){hp.push(...split(hl,maxC));hhn++}}
+      const[h1,h2]=T(o.x,o.y);g+=`<rect x="${h1}" y="${h2}" width="${o.w*sc}" height="${o.h*sc}" fill="var(--warn)" fill-opacity=".3" stroke="var(--warn)" stroke-dasharray="4 3"/>`;
+    }
+    // 七字收邊（每面牆）與牆號
+    P.forEach((p,i)=>{const q=P[(i+1)%P.length],L=Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1]);if(L<E)return;ap.push(...split(L,ang));nW++;per+=L;
+      const dx=Math.sign(q[0]-p[0]),dy=Math.sign(q[1]-p[1]),nx=-dy*ori,ny=dx*ori,[a1,b1]=T(...p),[a2,b2]=T(...q);
+      g+=`<text x="${(a1+a2)/2-nx*14}" y="${(b1+b2)/2-ny*14+4}" text-anchor="middle" font-size="11" fill="var(--mut)">牆${i+1}</text>`});
+    // 整片鋪排：依百葉方向切成矩形
+    const uy=[...new Set(qy)].sort((a,b)=>a-b);let prev=null,lay=0;
+    for(let j=0;j<uy.length-1;j++){const sg=JSON.stringify(hsegs(Q,(uy[j]+uy[j+1])/2).map(s=>s.map(v=>Math.round(v*100))));
+      if(prev&&prev.k===sg){prev.h+=uy[j+1]-uy[j]}else{if(prev)prev.s.forEach(([a,b])=>lay+=bl>0&&bw>0?Math.ceil((b-a)/bl)*Math.ceil(prev.h/bw):0);prev={k:sg,h:uy[j+1]-uy[j],s:hsegs(Q,(uy[j]+uy[j+1])/2)}}}
+    if(prev)prev.s.forEach(([a,b])=>lay+=bl>0&&bw>0?Math.ceil((b-a)/bl)*Math.ceil(prev.h/bw):0);
+    byLayout+=lay;area+=A;
+    svg.innerHTML=`<polygon points="${P.map(p=>T(...p).join(',')).join(' ')}" fill="var(--ac)" fill-opacity=".12" stroke="var(--ac)" stroke-width="2"/>${g}<circle cx="${T(0,0)[0]}" cy="${T(0,0)[1]}" r="5" fill="var(--ok)"/>`;
     tB+=nB;tR+=nR+hxn;tH+=nH+hhn;
-    info+=`<tr><td>${r.name}</td><td class="n">${nB}×${f(Ld)}</td><td class="n">${nR}×${f(Lo)}${hxn?` +${hxn}補強`:''}</td><td class="n">${nH+hhn}</td></tr>`;
+    info+=`<tr><td>${esc(r.name)}</td><td class="n">${nB} 段</td><td class="n">${nR}${hxn?` +${hxn}補強`:''}</td><td class="n">${nH+hhn}</td></tr>`;
+    rowsA+=`<tr><td>${esc(r.name)}</td><td class="n">${(A/1e4).toFixed(2)} m²</td><td class="n">${(A/1e4/3.30579).toFixed(2)} 坪</td><td class="n">${lay}</td></tr>`;
+  });
+  $('ovwarn').innerHTML=warn;
+  if(!ok){$('out').innerHTML='<div class="card note">請先完成至少一個空間的形狀。</div>';pub('an','暗架天花板',0,[]);return}
+  // ---- 立面／高低差 ----
+  const vm=$('vm').value,vr=$('vr').value,vsp=num('vs')||40,kl=num('vkl')||360,sl=num('vsl')||300,ul=num('vul')||300,gl=num('vgl')||240;
+  let kP=[],sP=[],uP=[],gP=[],vArea=0,vLin=0,vRows='',vStud=0,vHang=0;
+  for(const v of vfs){
+    const L=+v.L||0,Hv=+v.H||0;if(!(L>0&&Hv>0))continue;
+    const sh=vfShape(v),B=sh.b?(+v.B||0):0;
+    for(let fi=0;fi<sh.f;fi++){
+      for(let e=0;e<2;e++){if(vr==='b')bp.push(...split(L,maxB));else if(vr==='a')ap.push(...split(L,ang));else if(vr==='u')uP.push(...split(L,ul));}
+      const n=Math.ceil(L/vsp)+1;vStud+=n;
+      for(let k=0;k<n;k++){if(vm==='b')bp.push(...split(Hv,maxB));else if(vm==='c')cp.push(...split(Hv,maxC,ov));else if(vm==='k')kP.push(...split(Hv,kl));else sP.push(...split(Hv,sl));}
+      if($('vg').checked)gP.push(...split(L,gl));
+    }
+    if(B>0){const nb=Math.max(1,Math.ceil(B/sp)-1);for(let k=0;k<nb;k++)bp.push(...split(L,maxB));}
+    if($('vh').value==='1'){const n=positions(L,he,hs).length*sh.f;for(let k=0;k<n;k++)hp.push(...split(hl,maxC));vHang+=n;}
+    const a=sh.f*L*Hv+L*B;vArea+=a;vLin+=L;
+    vRows+=`<tr><td>${VT[v.t].n}</td><td class="n">${f(L)}</td><td class="n">${f(Hv)}${B?' / '+f(B):''}</td><td class="n">${(a/1e4).toFixed(2)} m²</td></tr>`;
   }
-  const rb=pack(bp,bs,reuse), rc=pack([...cp,...hp],cs,reuse);
-  const wl=walls(R), ap=wl.flatMap(w=>split(w,ang)), ra=pack(ap,[ang],reuse);
-  const per=wl.reduce((a,b)=>a+b,0);
-  const PING=3.30579,area=unionArea(R),holeA=R.reduce((q,r)=>q+r.holes.reduce((z,o)=>z+o.w*o.h,0),0);
-  const m2=area/1e4,netM2=Math.max(0,area-holeA)/1e4,bl=num('pl'),bw=num('pw'),lp=num('pp');
-  let rowsA='',byLayout=0;
-  for(const r of R){
-    const Ld_=r.dir==='L'?r.w:r.h,Lo_=r.dir==='L'?r.h:r.w;
-    const lay=bl>0&&bw>0?Math.ceil(Ld_/bl)*Math.ceil(Lo_/bw):0;
-    byLayout+=lay;
-    rowsA+=`<tr><td>${r.name}</td><td class="n">${(r.w*r.h/1e4).toFixed(2)} m²</td><td class="n">${(r.w*r.h/1e4/PING).toFixed(2)} 坪</td><td class="n">${lay}</td></tr>`;
-  }
+  const rb=pack(bp,bs,reuse),rc=pack([...cp,...hp],cs,reuse),ra=pack(ap,[ang],reuse);
+  const rk=kP.length?pack(kP,[kl],reuse):null,rsS=sP.length?pack(sP,[sl],reuse):null,ru=uP.length?pack(uP,[ul],reuse):null,rg=gP.length?pack(gP,[gl],reuse):null;
+  const PING=3.30579,m2=area/1e4,netM2=Math.max(0,area-holeA)/1e4;
   let board='';
   if(bl>0&&bw>0){
-    const byArea=Math.ceil(area/(bl*bw)*(1+lp/100));
+    const byArea=Math.ceil((area+vArea)/(bl*bw)*(1+lp/100));
     board=`<h2 style="margin-top:14px">封面板（${f(bl)}×${f(bw)} cm）</h2>
-    <table><tr><td>依面積（不扣檢修孔，損耗 ${f(lp)}%）</td><td class="n"><b>${byArea} 片</b></td></tr>
-    <tr><td>依區域整片鋪排（板寬對齊百葉排列方向，板縫落在百葉上）</td><td class="n"><b>${byLayout} 片</b></td></tr></table>
-    ${Math.abs(bw/sp-Math.round(bw/sp))>0.01?'<div class="warn">⚠ 板寬不是百葉間距的整數倍，板縫無法對在百葉中間。</div>':`<div class="note">板寬 ${f(bw)} ÷ 百葉間距 ${f(sp)} ＝ ${Math.round(bw/sp)}，第 ${Math.round(bw/sp)} 支百葉對板邊（板縫落在百葉中間）。</div>`}<div class="note">面積法含損耗，適合估價；鋪排法為各區域邊角都用整片裁切，不含餘料再利用，適合保守叫料。兩種算法都不扣檢修孔。</div>`;
+    <table><tr><td>依面積（不扣檢修孔，損耗 ${f(lp)}%${vArea?`，含立面 ${(vArea/1e4).toFixed(2)} m²`:''}）</td><td class="n"><b>${byArea} 片</b></td></tr>
+    <tr><td>依空間整片鋪排（板長順百葉方向${vArea?'，不含立面':''}）</td><td class="n"><b>${byLayout} 片</b></td></tr></table>
+    ${Math.abs(bw/sp-Math.round(bw/sp))>0.01?'<div class="warn">⚠ 板寬不是百葉間距的整數倍，板縫無法對在百葉中間。</div>':`<div class="note">板寬 ${f(bw)} ÷ 百葉間距 ${f(sp)} ＝ ${Math.round(bw/sp)}，第 ${Math.round(bw/sp)} 支百葉對板邊（板縫落在百葉中間）。</div>`}<div class="note">面積法含損耗，適合估價；鋪排法為各段邊角都用整片裁切、不含餘料再利用，適合保守叫料。兩種算法都不扣檢修孔。</div>`;
   }
+  const it=[];const ad=(c,nm)=>Object.keys(c).sort((x,y)=>x-y).forEach(k=>it.push({n:nm+' '+f(+k)+'cm',q:c[k],u:'支'}));
+  ad(rb.cnt,'暗架百葉');ad(rc.cnt,'加強橫柱（含吊筋料）');ad(ra.cnt,'七字收邊');
+  if(rk)ad(rk.cnt,'角材');if(rsS)ad(rsS.cnt,'C型立柱');if(ru)ad(ru.cnt,'U槽');if(rg)ad(rg.cnt,'護角');
+  if(bl>0&&bw>0)it.push({n:'封面板 '+f(bl)+'×'+f(bw),q:Math.ceil((area+vArea)/(bl*bw)*(1+lp/100)),u:'片'});
+  pub('an','暗架天花板',m2/PING,it,vLin?[{n:'立面／高低差',q:Math.round(vLin/30.303*10)/10,u:'尺'}]:[]);
   const summary=`<div class="card"><h2>總面積</h2><div class="big">${(m2/PING).toFixed(2)} 坪</div>
-    <div class="note" style="margin:2px 0 8px">${m2.toFixed(2)} m²（含檢修孔）；扣除檢修孔後 ${netM2.toFixed(2)} m² ＝ ${(netM2/PING).toFixed(2)} 坪（1 坪 ≈ 3.30579 m²）</div>
-    <div class="wrap"><table><tr><th>區域</th><th class="n">面積</th><th class="n">坪數</th><th class="n">整片鋪排</th></tr>${rowsA}</table></div>${board}</div>`;
-  $('out').innerHTML=
-    summary+`<div class="card"><h2>各區域明細</h2><div class="wrap"><table><tr><th>區域</th><th class="n">百葉 條×長</th><th class="n">橫柱 列×長</th><th class="n">吊筋</th></tr>${info}</table></div>
-    <div class="note">吊筋每支長 ${f(hl)} cm；橫柱不足時兩支重疊 ${f(ov)} cm 對鎖。檢修孔：兩側各補一支橫柱（外伸 ${f(num('hx'))} cm）、各 2 支吊筋；被切斷的百葉不扣料，算損耗。</div></div>`+
-    sec('百葉（共 '+tB+' 條）',rb,'')+
-    sec('加強橫柱（含吊筋）',rc,`橫柱共 ${tR} 列（${cp.length} 段）、吊筋 ${tH} 支。`)+
-    sec('七字收邊',ra,`外圍牆線共 ${wl.length} 段、總長 ${f(per)} cm（相鄰區域之間不算）。`)+
+    <div class="note" style="margin:2px 0 8px">${m2.toFixed(2)} m²（含檢修孔）；扣除檢修孔後 ${netM2.toFixed(2)} m² ＝ ${(netM2/PING).toFixed(2)} 坪</div>
+    <div class="wrap"><table><tr><th>空間</th><th class="n">面積</th><th class="n">坪數</th><th class="n">整片鋪排</th></tr>${rowsA}</table></div>${board}</div>`;
+  $('out').innerHTML=summary+`<div class="card"><h2>各空間明細</h2><div class="wrap"><table><tr><th>空間</th><th class="n">百葉</th><th class="n">橫柱列</th><th class="n">吊筋</th></tr>${info}</table></div>
+    <div class="note">百葉每 ${f(sp)} cm 一條，遇凹角自動斷開；加強橫柱從距牆 ${f(num('re'))} cm 起每 ${f(rs)} cm 一列。吊筋每支長 ${f(hl)} cm；橫柱不足時兩支重疊 ${f(ov)} cm 對鎖。檢修孔兩側各補一支橫柱（外伸 ${f(num('hx'))} cm）、各 2 支吊筋。</div></div>`+
+    sec('百葉（共 '+tB+' 段）',rb,'')+
+    sec('加強橫柱（含吊筋）',rc,`橫柱共 ${tR} 段、吊筋 ${tH} 支。`)+
+    sec('七字收邊',ra,`牆線共 ${nW} 段、總長 ${f(per)} cm。`)+
+    (vRows?`<div class="card"><h2>立面／高低差</h2><div class="wrap"><table><tr><th>類型</th><th class="n">長度</th><th class="n">高 / 底寬</th><th class="n">板面積</th></tr>${vRows}</table></div>
+    <div class="note">總長 ${f(vLin)} cm（約 ${(vLin/30.303).toFixed(1)} 尺）。直向骨架每 ${f(vsp)} cm 一支共 ${vStud} 支，用「${$('vm').selectedOptions[0].text}」；上下緣用「${$('vr').selectedOptions[0].text}」${vHang?`；吊筋 ${vHang} 支`:''}。用百葉、橫柱、七字的部分已併入上方數量，角材、C 型立柱、U 槽、護角另列在下方。</div></div>`:'')+
+    (rk?sec('角材（立面）',rk,''):'')+(rsS?sec('C 型立柱（立面）',rsS,''):'')+(ru?sec('U 槽（立面上下緣）',ru,''):'')+(rg?sec('護角',rg,''):'')+
     `<div class="note" style="padding:0 4px">未計入轉角及施工損耗，實際請多備 3–5%。</div>`;
 }
-document.querySelectorAll('#sp,#H,#ext,#ov,#b8,#b12,#c8,#c12,#ang,#rs,#re,#he,#hs,#hx,#pl,#pw,#pp,#ub8,#ub12,#uc8,#uc12,#reuse').forEach(e=>e.addEventListener('input',calc));
-addRegion({name:'區域 1',w:500,h:400});calc();
+SIDS.concat(SCKS).forEach(i=>$(i).addEventListener('input',calc));
 
-// ---- 設計圖辨識（需 Claude 授權；不可用時此區塊自動隱藏）----
-(async()=>{
-  let sample=null;
-  try{sample=window.claude&&await claude.use('sample')}catch(e){}
-  if(!sample)return;
-  try{if(!(await sample.limits()).images)return}catch(e){return}
-  $('aiCard').hidden=false;
-  const shrink=async file=>{
-    const bmp=await createImageBitmap(file),k=Math.min(1,1800/Math.max(bmp.width,bmp.height));
-    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
-    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-    return new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
-  };
-  $('planGo').onclick=async()=>{
-    const file=$('planFile').files[0],msg=$('planMsg');
-    if(!file){msg.textContent='請先選擇一張設計圖。';return}
-    msg.textContent='辨識中，約需 10–30 秒…';$('planGo').disabled=true;
-    try{
-      const img=await shrink(file);
-      const prompt=`這是一張室內平面／天花板設計圖。請依圖上標註的尺寸（多為 mm，請換算成 cm），找出適合做輕鋼架暗架天花板的矩形空間（客廳、餐廳、臥室、書房、走道等；浴室、廚房、陽台除非圖上註明否則不列）。L 型等不規則空間請拆成相鄰矩形。以最左上角空間的左上角為原點 (0,0)，X 向右、Y 向下，單位 cm，相鄰房間之間牆厚約 10 cm。dir 為百葉走向：L＝沿 X 方向，W＝沿 Y 方向，預設選沿較短邊。holes 為檢修孔，只列圖上有標示的，x、y 為相對於該區域左上角。只輸出 JSON，不要其他文字：{"regions":[{"name":"","x":0,"y":0,"w":0,"h":0,"dir":"L","holes":[]}],"notes":"讀不清楚或用估計的地方"}`;
-      const res=await sample(prompt,{images:[img],modelTier:'complex',cache:false});
-      const m=res.text.match(/\{[\s\S]*\}/);
-      const data=JSON.parse(m[0]);
-      const rs=(data.regions||[]).filter(r=>r.w>0&&r.h>0);
-      if(!rs.length)throw new Error('沒有辨識到區域');
-      $('regs').innerHTML='';cnt=0;
-      rs.forEach(r=>addRegion({name:r.name||undefined,x:+r.x||0,y:+r.y||0,w:+r.w,h:+r.h,dir:r.dir==='W'?'W':'L',holes:(r.holes||[]).map(o=>({x:+o.x||0,y:+o.y||0,w:+o.w||60,h:+o.h||60}))}));
-      view=null;calc();
-      msg.textContent='已建立 '+rs.length+' 個區域，請核對尺寸後再使用。'+(data.notes?' 註記：'+data.notes:'');
-    }catch(e){msg.textContent='辨識失敗：'+(e.message||e.code||'請稍後再試')}
-    $('planGo').disabled=false;
-  };
+const ADEF={};SIDS.forEach(i=>ADEF[i]=$(i).value);SCKS.forEach(i=>ADEF[i]=$(i).checked);
+(function(){
+  let st=null;try{st=JSON.parse(localStorage.getItem('anState2'))}catch(e){}
+  if(!st){try{const o=JSON.parse(localStorage.getItem('anState'));if(o&&o.regs)st={v:o.v,c:o.c,rooms:o.regs.filter(r=>r.w>0&&r.h>0).map(r=>({name:r.name,dir:r.dir,segs:rect(r.w,r.h),holes:r.holes||[]}))}}catch(e){}}
+  if(st&&Array.isArray(st.rooms)&&st.rooms.length){
+    SIDS.forEach(i=>{if(st.v&&st.v[i]!=null)$(i).value=st.v[i]});SCKS.forEach(i=>{if(st.c&&st.c[i]!=null)$(i).checked=st.c[i]});
+    if(Array.isArray(st.vfs))vfs=st.vfs.filter(v=>VT[v.t]);
+    rooms=st.rooms.map(r=>mk({name:r.name,dir:r.dir==='W'?'W':'L',segs:(r.segs||[]).filter(s=>DIRS[s.d]),holes:r.holes||[]}));
+  }else rooms=[mk()];
+  vOpts();renderVfs();rerender();
 })();
+let rsT=0;
+$('reset').onclick=()=>{
+  const b=$('reset');
+  if(!rsT){b.textContent='再按一次確認清除所有輸入';rsT=setTimeout(()=>{rsT=0;b.textContent='全部重設'},3000);return}
+  clearTimeout(rsT);rsT=0;b.textContent='全部重設';
+  SIDS.forEach(i=>$(i).value=ADEF[i]);SCKS.forEach(i=>$(i).checked=ADEF[i]);
+  rcnt=0;rooms=[mk()];vfs=[];vOpts();renderVfs();rerender();
+};
+document.addEventListener('focusin',e=>{if(e.target.matches('input[type=number]'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
 
-// ---- 貼上資料匯入（離線可用，GitHub 版也能用）----
-const PROMPT_TXT=`請看我上傳的室內平面／天花板設計圖，依圖上標註的尺寸（多為 mm，請換算成 cm），找出適合做輕鋼架暗架天花板的矩形空間（客廳、餐廳、臥室、書房、走道等；浴室、廚房、陽台除非我另外說明否則不列）。L 型等不規則空間請拆成相鄰矩形。以最左上角空間的左上角為原點 (0,0)，X 向右、Y 向下，單位 cm，相鄰房間之間牆厚約 10 cm。dir 為百葉走向：L＝沿 X 方向，W＝沿 Y 方向，預設選沿較短邊。holes 為檢修孔，只列圖上有標示的，x、y 為相對於該區域左上角。請先簡短列出你讀到的尺寸與不確定之處，最後附上一段 JSON（格式如下，不要改欄位名稱）：
-{"regions":[{"name":"","x":0,"y":0,"w":0,"h":0,"dir":"L","holes":[]}],"notes":""}`;
+// ---- 匯入 ----
+function importData(data){
+  let rs=[];
+  if(Array.isArray(data.rooms))rs=data.rooms.map(r=>({name:r.name||'',dir:r.dir==='W'?'W':'L',
+    segs:(r.walls||[]).map(w=>Array.isArray(w)?{d:String(w[0]).toUpperCase(),l:+w[1]}:{d:String(w.d||'').toUpperCase(),l:+w.l}).filter(s=>DIRS[s.d]&&s.l>0),
+    holes:(r.holes||[]).map(o=>({x:+o.x||0,y:+o.y||0,w:+o.w||60,h:+o.h||60}))})).filter(r=>r.segs.length>=4);
+  else if(Array.isArray(data.regions))rs=data.regions.filter(r=>+r.w>0&&+r.h>0).map(r=>({name:r.name||'',dir:r.dir==='W'?'W':'L',segs:rect(+r.w,+r.h),holes:(r.holes||[]).map(o=>({x:+o.x||0,y:+o.y||0,w:+o.w||60,h:+o.h||60}))}));
+  if(!rs.length)throw new Error('沒有有效的空間');
+  rcnt=0;rooms=rs.map(r=>mk(Object.assign(r,{name:r.name||undefined})));rooms.forEach(r=>{if(!r.name)r.name='空間'});rerender();
+  return rs.length;
+}
+const PROMPT_TXT=`請看我上傳的室內平面／天花板設計圖，依圖上標註的尺寸（多為 mm，請換算成 cm），找出要做輕鋼架暗架天花板的空間（客廳、餐廳、臥室、書房、走道等；浴室、廚房、陽台除非我另外說明否則不列）。每個空間用「沿牆走」的方式描述：從該空間的左上角開始，順時針沿著牆，依序列出每面牆的方向（R 右、D 下、L 左、U 上）與長度（cm），最後要剛好回到起點。L 型等不規則空間用一個空間描述就好，不要拆成矩形。dir 為百葉走向：L＝沿左右，W＝沿上下，預設沿較短邊。holes 為檢修孔，只列圖上有標示的，x、y 為從該空間起點（左上角）往右、往下的距離。請先簡短列出你讀到的尺寸與不確定之處，最後附上一段 JSON（格式如下，不要改欄位名稱）：
+{"rooms":[{"name":"","walls":[["R",0],["D",0],["L",0],["U",0]],"dir":"L","holes":[]}],"notes":""}`;
 $('cpPrompt').onclick=async()=>{
   try{await navigator.clipboard.writeText(PROMPT_TXT);$('impMsg').textContent='已複製提示詞。'}
   catch(e){$('impTxt').value=PROMPT_TXT;$('impTxt').select();$('impMsg').textContent='請手動全選複製上方文字（複製後再清空貼上框）。'}
 };
 $('impGo').onclick=()=>{
   const msg=$('impMsg');
-  try{
-    const m=$('impTxt').value.match(/\{[\s\S]*\}/);
-    if(!m)throw new Error('找不到資料');
-    const data=JSON.parse(m[0]);
-    const rs=(data.regions||[]).filter(r=>+r.w>0&&+r.h>0);
-    if(!rs.length)throw new Error('沒有有效的區域');
-    $('regs').innerHTML='';cnt=0;
-    rs.forEach(r=>addRegion({name:r.name||undefined,x:+r.x||0,y:+r.y||0,w:+r.w,h:+r.h,dir:r.dir==='W'?'W':'L',holes:(r.holes||[]).map(o=>({x:+o.x||0,y:+o.y||0,w:+o.w||60,h:+o.h||60}))}));
-    view=null;calc();
-    msg.textContent='已匯入 '+rs.length+' 個區域，請核對尺寸。'+(data.notes?' 註記：'+data.notes:'');
+  try{const m=$('impTxt').value.match(/\{[\s\S]*\}/);if(!m)throw new Error('找不到資料');
+    const data=JSON.parse(m[0]),n=importData(data);
+    msg.textContent='已匯入 '+n+' 個空間，請核對尺寸。'+(data.notes?' 註記：'+data.notes:'');
   }catch(e){msg.textContent='匯入失敗：'+e.message+'（請確認貼上的是 JSON 資料）'}
 };
+(async()=>{
+  let sample=null;
+  try{const C=window.claude||(window.parent!==window&&window.parent.claude);sample=C&&await C.use('sample')}catch(e){}
+  if(!sample)return;
+  try{if(!(await sample.limits()).images)return}catch(e){return}
+  $('aiCard').hidden=false;
+  const shrink=async file=>{const bmp=await createImageBitmap(file),k=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',0.85))};
+  $('planGo').onclick=async()=>{
+    const file=$('planFile').files[0],msg=$('planMsg');
+    if(!file){msg.textContent='請先選擇一張設計圖。';return}
+    msg.textContent='辨識中，約需 10–30 秒…';$('planGo').disabled=true;
+    try{const img=await shrink(file);
+      const res=await sample(PROMPT_TXT.replace('請先簡短列出你讀到的尺寸與不確定之處，最後附上','只輸出'),{images:[img],modelTier:'complex',cache:false});
+      const m=res.text.match(/\{[\s\S]*\}/),data=JSON.parse(m[0]),n=importData(data);
+      msg.textContent='已建立 '+n+' 個空間，請核對尺寸後再使用。'+(data.notes?' 註記：'+data.notes:'');
+    }catch(e){msg.textContent='辨識失敗：'+(e.message||e.code||'請稍後再試')}
+    $('planGo').disabled=false;
+  };
+})();
+
+(function(){const d=document.getElementById('help');try{if(!localStorage.getItem('help_an')){d.open=true;localStorage.setItem('help_an','1')}}catch(e){}})();
+<\/script>
+</body>
+</html>
+</script>
+<script type="text/plain" id="src-wl"><!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>輕隔間牆材料計算</title>
+<style>
+:root{--ok:#1a7f4b;--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--ac:#2b6cb0;--warn:#c05621;--op:#dd6b20}
+@media (prefers-color-scheme:dark){:root{--ok:#4cc38a;--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b5;--bd:#2d3441;--ac:#63a4ee;--warn:#f6ad55;--op:#f6ad55}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:14px}
+h1{font-size:19px;margin:4px 0 12px}
+h2{font-size:15px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.wall{background:var(--bg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label{display:block;font-size:12.5px;color:var(--mut)}
+input,select{width:100%;margin-top:3px;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:16px}
+.wall input,.wall select{background:var(--card)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px;color:var(--tx)}
+.chk input{width:20px;height:20px;margin:0;flex:none}
+button{border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:8px;padding:8px 12px;font-size:14px;white-space:nowrap}
+button.del{border-color:var(--warn);color:var(--warn);flex:none}
+button.dash{border-style:dashed}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.hd input{margin:0;font-weight:600}
+.op{border-top:1px dashed var(--bd);margin-top:10px;padding-top:10px}
+.op .hd{margin-bottom:4px}
+.btns{display:flex;gap:8px;margin-top:10px}.btns button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
+th{color:var(--mut);font-weight:500;font-size:12.5px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.big{font-size:22px;font-weight:700;color:var(--ac)}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px}
+.warn{color:var(--warn);font-size:13px;margin-top:6px}
+.wrap{overflow-x:auto}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:1px 6px;margin:2px 3px 2px 0;font-size:12.5px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.sum span{display:block;font-size:12px;color:var(--mut)}.sum b{font-size:20px;color:var(--ac)}
+.elev svg{width:100%;max-height:170px;display:block;margin-top:10px}
+details>summary{font-weight:600;cursor:pointer;list-style:none;font-size:15px}
+details>summary::before{content:'▸ ';color:var(--ac)}details[open]>summary::before{content:'▾ '}
+details[open]>summary{margin-bottom:8px}
+</style>
+</head>
+<body>
+<h1>輕隔間牆材料計算</h1>
+<details class="card" id="help" style="padding:12px 14px"><summary>📖 使用說明</summary><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li style="margin-bottom:4px">每道牆填長度、高度；有門窗按「＋門」「＋窗」，填寬、高和距牆左端多遠。</li><li style="margin-bottom:4px">選立柱間距、單面或雙面、單層或雙層，以及板材規格。</li><li style="margin-bottom:4px">立柱與天地槽長度、螺絲、岩棉包裝在「進階」修改。結果會自動帶到「報價」。</li></ol><div style="font-size:12.5px;opacity:.7;margin-top:6px">所有輸入會自動存在這支手機／電腦上，關掉再開還在。</div></details>
+
+<div class="card">
+<h2>牆面（單位：公分）</h2>
+<div class="note" style="margin:0 0 10px">每道牆輸入長度與高度（地板到樓板），有門窗就加開口。圖中藍線是立柱、粗線是補強立柱、綠色虛線是加強橫柱、橘框是開口。</div>
+<div id="walls"></div>
+<button id="add" class="dash" style="width:100%;padding:11px;font-size:15px">＋ 新增牆面</button>
+</div>
+
+<div class="card">
+<h2>基本設定</h2>
+<div class="grid">
+<label>加強橫柱每隔高度 (cm)<input id="cbs" type="number" inputmode="decimal" value="122"></label>
+<label>立柱間距 (cm)<select id="sp"><option>30</option><option selected>40</option><option>45</option><option>60</option></select></label>
+<label>封板<select id="faces"><option value="2" selected>雙面</option><option value="1">單面</option></select></label>
+<label>每面層數<select id="layers"><option value="1" selected>單層</option><option value="2">雙層</option></select></label>
+<label>板材規格<select id="bp"><option value="91x182">3×6 尺（91×182）</option><option value="91x244">3×8 尺（91×244）</option><option value="122x244" selected>4×8 尺（122×244）</option><option value="c">自訂</option></select></label>
+</div>
+<div class="grid" id="bcustom" style="margin-top:10px" hidden>
+<label>板長 (cm)<input id="bl" type="number" inputmode="decimal" value="244"></label>
+<label>板寬 (cm)<input id="bw" type="number" inputmode="decimal" value="122"></label>
+</div>
+<label class="chk"><input id="wool" type="checkbox" checked>內填岩棉／隔音棉</label>
+<details style="margin-top:12px"><summary>材料規格與損耗（進階）</summary>
+<div class="grid">
+<label>立柱單支長 (cm)<input id="sl" type="number" inputmode="decimal" value="300"></label>
+<label>天地槽單支長 (cm)<input id="tl" type="number" inputmode="decimal" value="300"></label>
+<label>加強橫柱單支長 (cm)<input id="cbl" type="number" inputmode="decimal" value="300"></label>
+<label>加強橫柱接長重疊 (cm)<input id="cbo" type="number" inputmode="decimal" value="20"></label>
+<label>板材損耗 %<input id="loss" type="number" inputmode="decimal" value="5"></label>
+<label>開口每側補強立柱 (支)<input id="ks" type="number" inputmode="decimal" value="1"></label>
+<label>開口上下橫槽兩端各多留 (cm)<input id="hov" type="number" inputmode="decimal" value="15"></label>
+<label>天地槽固定間距 (cm)<input id="fs" type="number" inputmode="decimal" value="60"></label>
+<label>岩棉每包可鋪 (m²)<input id="wp" type="number" inputmode="decimal" value="5.76"></label>
+<label>每片板用螺絲 (支)<input id="spb" type="number" inputmode="decimal" value="35"></label>
+<label>螺絲每盒 (支)<input id="spx" type="number" inputmode="decimal" value="1000"></label>
+</div>
+<label style="margin-top:10px">C 型立柱餘料<select id="sr"><option value="none" selected>不用餘料（每支整料裁，衝孔對齊）</option><option value="short">只有門窗上下短柱用餘料</option><option value="all">全部可用餘料</option></select></label>
+<label class="chk"><input id="reuse" type="checkbox" checked>天地槽、加強橫柱餘料重複利用（各牆合併計算）</label>
+<label style="margin-top:8px">餘料短於幾 cm 就當廢料、不再使用<input id="minu" type="number" inputmode="decimal" value="60"></label>
+<label class="chk"><input id="netA" type="checkbox">報價坪數扣除門窗開口</label>
+<div class="note">岩棉預設 60×120 cm 一包 8 片＝5.76 m²，請依實際包裝修改。螺絲用量依板材大小與立柱間距不同，可依習慣調整。</div>
+</details>
+</div>
+
+<div id="out"></div>
+<button id="reset" style="width:100%;margin:4px 0 20px;border-color:var(--bd);color:var(--mut);padding:12px">全部重設</button>
+
+<script>
+const $=id=>document.getElementById(id),num=id=>parseFloat($(id).value)||0,E=1e-6;
+const f=x=>(Math.round(x*10)/10).toString();
+const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function split(len,maxS,ov=0){const a=[];let r=len;while(r>maxS+E&&maxS>ov){a.push(maxS);r=r-maxS+ov}if(r>E)a.push(r);return a}
+function pack(pieces,stock,reuse){
+  const bars=[];pieces=[...pieces].sort((a,b)=>b-a);
+  for(const p of pieces){
+    let best=null;
+    const mu=num('minu');if(reuse)for(const b of bars)if(b.rem>=mu-E&&b.rem>=p-E&&(!best||b.rem<best.rem))best=b;
+    if(!best){best={size:stock,rem:stock,cuts:[]};bars.push(best)}
+    best.rem-=p;best.cuts.push(p);
+  }
+  let used=0;bars.forEach(b=>used+=b.size-b.rem);
+  return {bars,total:bars.length*stock,used};
+}
+function cuts(bars){return bars.map(b=>`<span class="tag">${f(b.size)}：${b.cuts.map(f).join(' + ')}</span>`).join('')}
+function sec(title,r,extra){
+  const loss=r.total?((r.total-r.used)/r.total*100):0;
+  return `<div class="card"><h2>${title}</h2><div class="big">${r.bars.length} 支</div>
+  <div class="note">${extra||''}損耗約 ${loss.toFixed(1)}%（餘料合計 ${f(r.total-r.used)} cm）</div>
+  <details><summary class="note">裁切明細</summary><div class="wrap">${cuts(r.bars)}</div></details></div>`;
+}
+function pub(k,label,area,items){const d={k,label,area,items,t:Date.now()};try{localStorage.setItem('bom_'+k,JSON.stringify(d))}catch(e){}try{(parent.BOM=parent.BOM||{})[k]=d;parent.onBOM&&parent.onBOM(k)}catch(e){}}
+
+// ---- 牆面 UI ----
+let cnt=0;
+function addWall(d){
+  cnt++;
+  d=Object.assign({name:'牆 '+cnt,L:300,H:270,ops:[]},d||{});if(!d.name)d.name='牆 '+cnt;
+  const el=document.createElement('div');el.className='card wall';
+  el.innerHTML=`<div class="hd"><input class="wn" value="${esc(d.name)}"><button class="del">刪除</button></div>
+  <div class="grid"><label>牆長 (cm)<input class="wL" type="number" inputmode="decimal" value="${d.L}"></label>
+  <label>牆高 (cm)<input class="wH" type="number" inputmode="decimal" value="${d.H}"></label></div>
+  <div class="elev"></div><div class="ops"></div>
+  <div class="btns"><button class="addD">＋ 門</button><button class="addW">＋ 窗</button></div>`;
+  el.querySelector('.del').onclick=()=>{if(document.querySelectorAll('.wall').length>1){el.remove();calc()}};
+  el.querySelector('.addD').onclick=()=>{addOp(el,{t:'門'});calc()};
+  el.querySelector('.addW').onclick=()=>{addOp(el,{t:'窗'});calc()};
+  (d.ops||[]).forEach(o=>addOp(el,o));
+  el.addEventListener('input',calc);el.addEventListener('change',calc);
+  $('walls').appendChild(el);
+}
+function addOp(el,o){
+  const door=!o||o.t!=='窗';
+  o=Object.assign(door?{t:'門',w:90,h:210,x:30,y:0}:{t:'窗',w:120,h:120,x:60,y:90},o||{});
+  const d=document.createElement('div');d.className='op';
+  d.innerHTML=`<div class="hd"><select class="ot" style="width:auto;margin:0"><option value="門">門</option><option value="窗">窗</option></select><span class="note" style="margin:0;flex:1">位置從牆左端起算</span><button class="del">刪除</button></div>
+  <div class="grid"><label>寬<input class="ow" type="number" inputmode="decimal" value="${o.w}"></label>
+  <label>高<input class="oh" type="number" inputmode="decimal" value="${o.h}"></label>
+  <label>距牆左端<input class="ox" type="number" inputmode="decimal" value="${o.x}"></label>
+  <label class="oyl">離地（窗台高）<input class="oy" type="number" inputmode="decimal" value="${o.y}"></label></div>`;
+  d.querySelector('.ot').value=o.t;
+  const sync=()=>{const isD=d.querySelector('.ot').value==='門';d.querySelector('.oyl').style.display=isD?'none':'';if(isD)d.querySelector('.oy').value=0};
+  d.querySelector('.ot').addEventListener('change',sync);sync();
+  d.querySelector('.del').onclick=()=>{d.remove();calc()};
+  el.querySelector('.ops').appendChild(d);
+}
+function getWalls(){
+  return [...document.querySelectorAll('.wall')].map(e=>({el:e,name:e.querySelector('.wn').value||'牆',
+    L:+e.querySelector('.wL').value||0,H:+e.querySelector('.wH').value||0,
+    ops:[...e.querySelectorAll('.op')].map(o=>({t:o.querySelector('.ot').value,w:+o.querySelector('.ow').value||0,h:+o.querySelector('.oh').value||0,x:+o.querySelector('.ox').value||0,y:o.querySelector('.ot').value==='門'?0:(+o.querySelector('.oy').value||0)})).filter(o=>o.w>0&&o.h>0)}));
+}
+$('add').onclick=()=>{const W=getWalls(),l=W[W.length-1];addWall({H:l?l.H:270});calc()};
+$('bp').addEventListener('change',()=>{const v=$('bp').value;$('bcustom').hidden=v!=='c';if(v!=='c'){const[w,l]=v.split('x');$('bw').value=w;$('bl').value=l}calc()});
+
+// ---- 計算 ----
+const SIDS=['minu','cbs','cbl','cbo','sp','faces','layers','bp','bl','bw','sl','tl','sr','loss','ks','hov','fs','wp','spb','spx'],SCKS=['wool','reuse','netA'];
+function save(W){try{localStorage.setItem('wlState',JSON.stringify({v:Object.fromEntries(SIDS.map(i=>[i,$(i).value])),c:Object.fromEntries(SCKS.map(i=>[i,$(i).checked])),walls:W.map(w=>({name:w.name,L:w.L,H:w.H,ops:w.ops}))}))}catch(e){}}
+function elev(w,pos){
+  const {L,H}=w,pad=Math.max(L,H)*0.04;
+  let g=`<rect x="0" y="0" width="${L}" height="${H}" fill="var(--card)" stroke="var(--mut)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  pos.forEach(p=>{
+    const o=w.ops.find(o=>p.x>o.x+E&&p.x<o.x+o.w-E);
+    const ln=(y1,y2,c,sw)=>`<line x1="${p.x}" x2="${p.x}" y1="${y1}" y2="${y2}" stroke="${c}" stroke-width="${sw}" vector-effect="non-scaling-stroke"/>`;
+    if(!o)g+=ln(0,H,'var(--ac)',p.k?3:1.2);
+    else{const top=H-(o.y+o.h);if(top>E)g+=ln(0,top,'var(--ac)',1.2);if(o.y>E)g+=ln(H-o.y,H,'var(--ac)',1.2)}
+  });
+  (w.cb||[]).forEach(([y,a,b])=>{g+=`<line x1="${a}" x2="${b}" y1="${H-y}" y2="${H-y}" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`});
+  w.ops.forEach(o=>{g+=`<rect x="${o.x}" y="${H-o.y-o.h}" width="${o.w}" height="${o.h}" fill="var(--op)" fill-opacity=".18" stroke="var(--op)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`});
+  return `<svg viewBox="${-pad} ${-pad} ${L+2*pad} ${H+2*pad}">${g}</svg>`;
+}
+function calc(){
+  const W=getWalls();save(W);
+  const sp=num('sp')||40,faces=num('faces')||2,layers=num('layers')||1,bl=num('bl'),bw=num('bw'),sl=num('sl')||300,tl=num('tl')||300;
+  const lossP=num('loss'),ks=Math.max(0,Math.round(num('ks'))),hov=num('hov'),fs=num('fs')||60,wool=$('wool').checked,reuse=$('reuse').checked;
+  const cbs=num('cbs'),cbl=num('cbl')||300,cbo=num('cbo');let cbP=[],cbRows=0;
+  let studP=[],shortP=[],trackP=[],fix=0,bArea=0,bLay=0,woolA=0,gross=0,net=0,info='',warn='',nStud=0;
+  for(const w of W){
+    const ws=w.el.querySelector('.elev');
+    if(!(w.L>0&&w.H>0)){ws.innerHTML='';continue}
+    const {L,H,ops}=w;
+    // 一般立柱：從左端每 sp 一支，右端收尾
+    const pos=[];for(let x=0;x<L-E;x+=sp)pos.push({x});pos.push({x:L});
+    let sN=0;
+    for(const p of pos){
+      const o=ops.find(o=>p.x>o.x+E&&p.x<o.x+o.w-E);
+      if(!o){studP.push(H);sN++}
+      else{const top=H-(o.y+o.h);if(top>E){shortP.push(top);sN++}if(o.y>E){shortP.push(o.y);sN++}}
+    }
+    // 開口補強立柱與上下橫槽
+    for(const o of ops){
+      if(o.x<-E||o.x+o.w>L+E||o.y+o.h>H+E)warn+=`<div class="warn">⚠ 「${esc(w.name)}」有開口超出牆面範圍。</div>`;
+      for(const sx of [o.x,o.x+o.w]){for(let k=0;k<ks;k++){studP.push(H);sN++}pos.push({x:sx,k:1})}
+      const hl=Math.min(L,o.w+2*hov);
+      if(H-(o.y+o.h)>E)trackP.push(...split(hl,tl));
+      if(o.y>E)trackP.push(...split(hl,tl));
+    }
+    // 天地槽：天槽整段；地槽遇門斷開
+    trackP.push(...split(L,tl));fix+=Math.ceil(L/fs)+1;
+    const doors=ops.filter(o=>o.y<E).map(o=>[Math.max(0,o.x),Math.min(L,o.x+o.w)]).sort((a,b)=>a[0]-b[0]);
+    let cur=0;const segs=[];
+    for(const [a,b] of doors){if(a-cur>E)segs.push(a-cur);cur=Math.max(cur,b)}
+    if(L-cur>E)segs.push(L-cur);
+    segs.forEach(s=>{trackP.push(...split(s,tl));fix+=Math.ceil(s/fs)+1});
+    // 面積與板材
+    const opA=ops.reduce((s,o)=>s+o.w*o.h,0),gA=L*H,nA=Math.max(0,gA-opA);
+    gross+=gA;net+=nA;bArea+=nA*faces*layers;woolA+=nA;
+    if(bl>0&&bw>0)bLay+=Math.ceil(L/bw)*Math.ceil(H/bl)*faces*layers;
+    nStud+=sN;
+    if(H>sl+E)warn+=`<div class="warn">⚠ 「${esc(w.name)}」牆高 ${f(H)} cm 超過立柱單支長 ${f(sl)} cm，已按接長計算，建議改用較長的立柱。</div>`;
+    info+=`<tr><td>${esc(w.name)}</td><td class="n">${f(L)}×${f(H)}</td><td class="n">${sN}</td><td class="n">${ops.length}</td><td class="n">${(gA/1e4/3.30579).toFixed(2)}</td></tr>`;
+    // 加強橫柱：每隔 cbs 高度一列，遇開口斷開
+    w.cb=[];let cbN=0;
+    if(cbs>0)for(let y=cbs;y<H-E;y+=cbs){
+      const cut=ops.filter(o=>y>o.y+E&&y<o.y+o.h-E).map(o=>[Math.max(0,o.x),Math.min(L,o.x+o.w)]).sort((a,b)=>a[0]-b[0]);
+      let c0=0;const sg=[];for(const[a,b]of cut){if(a-c0>E)sg.push([c0,a]);c0=Math.max(c0,b)}if(L-c0>E)sg.push([c0,L]);
+      sg.forEach(([a,b])=>{cbP.push(...split(b-a,cbl,cbo));w.cb.push([y,a,b])});cbN++;
+    }
+    cbRows+=cbN;
+    ws.innerHTML=elev(w,pos);
+  }
+  if(!gross){$('out').innerHTML='<div class="card note" style="margin-top:0">請輸入牆長與牆高。</div>';pub('wl','輕隔間牆',0,[]);return}
+  const sr=$('sr').value,full=studP.flatMap(h=>split(h,sl)),short=shortP.flatMap(h=>split(h,sl));
+  let rs;
+  if(sr==='all')rs=pack([...full,...short],sl,true);
+  else if(sr==='none')rs=pack([...full,...short],sl,false);
+  else{rs=pack(full,sl,false);
+    for(const p of [...short].sort((a,b)=>b-a)){let best=null;for(const b of rs.bars)if(b.rem>=num('minu')-E&&b.rem>=p-E&&(!best||b.rem<best.rem))best=b;if(!best){best={size:sl,rem:sl,cuts:[]};rs.bars.push(best)}best.rem-=p;best.cuts.push(p)}
+    rs.total=rs.bars.length*sl;rs.used=rs.bars.reduce((t,b)=>t+b.size-b.rem,0);}
+  const rt=pack(trackP,tl,reuse),rcb=cbP.length?pack(cbP,cbl,reuse):null;
+  const boards=bl>0&&bw>0?Math.ceil(bArea/(bl*bw)*(1+lossP/100)):0;
+  const bags=wool?Math.ceil(woolA/1e4/(num('wp')||5.76)):0;
+  const boxes=num('spx')>0?Math.ceil(boards*num('spb')/num('spx')):0;
+  const PING=3.30579,gP=gross/1e4/PING,nP=net/1e4/PING,qP=$('netA').checked?nP:gP;
+  const fl=faces===2?'雙面':'單面',ly=layers===2?'雙層':'單層';
+  let h=`<div class="card"><h2>結果</h2><div class="sum">
+  <div><span>牆面積</span><b>${gP.toFixed(2)} 坪</b><span>${(gross/1e4).toFixed(2)} m²</span></div>
+  <div><span>C型立柱（${f(sl)} cm）</span><b>${rs.bars.length} 支</b></div>
+  ${rcb?`<div><span>加強橫柱（${f(cbl)} cm）</span><b>${rcb.bars.length} 支</b></div>`:''}
+  <div><span>天地槽（${f(tl)} cm）</span><b>${rt.bars.length} 支</b></div>
+  <div><span>板材 ${f(bw)}×${f(bl)}（${fl}${ly}）</span><b>${boards} 片</b></div>
+  ${wool?`<div><span>岩棉／隔音棉</span><b>${bags} 包</b></div>`:''}
+  <div><span>自攻螺絲</span><b>${boxes} 盒</b></div></div>
+  <div class="note">牆面積 ${(gross/1e4).toFixed(2)} m²；扣除門窗後 ${(net/1e4).toFixed(2)} m² ＝ ${nP.toFixed(2)} 坪。報價以 ${qP.toFixed(2)} 坪計。</div>${warn}</div>`;
+  h+=`<div class="card"><h2>各牆明細</h2><div class="wrap"><table><tr><th>牆</th><th class="n">長×高</th><th class="n">立柱段</th><th class="n">開口</th><th class="n">坪</th></tr>${info}</table></div>
+  <div class="note">立柱從牆左端每 ${f(sp)} cm 一支，右端收尾。開口範圍內的立柱改成開口上下的短柱；開口兩側各加 ${ks} 支補強立柱，上方（窗戶另含下方）加一段橫槽，兩端各多留 ${f(hov)} cm。地槽遇門斷開。${cbs>0?`加強橫柱從地面起每 ${f(cbs)} cm 高穿一列（圖中綠色虛線），共 ${cbRows} 列，遇門窗斷開。`:''}</div></div>`;
+  h+=sec('C型立柱',rs,`共 ${nStud} 段（含短柱與補強）。${sr==='none'?'每段都用整支新料、從同一端裁，衝孔位置一致。':sr==='short'?'整高立柱用新料；門窗上下短柱用餘料裁。':'全部可用餘料裁，請注意衝孔可能對不齊。'}`);
+  h+=sec('天地槽',rt,'含門窗上下橫槽。');
+  if(rcb)h+=sec('加強橫柱',rcb,`共 ${cbRows} 列，接長時重疊 ${f(cbo)} cm。`);
+  h+=`<div class="card"><h2>板材與其他</h2><table>
+  <tr><td>板材（依面積扣門窗，損耗 ${f(lossP)}%）</td><td class="n"><b>${boards} 片</b></td></tr>
+  <tr><td>板材（整片鋪排，不扣門窗，參考）</td><td class="n">${bLay} 片</td></tr>
+  ${wool?`<tr><td>岩棉／隔音棉（扣門窗，每包 ${f(num('wp'))} m²）</td><td class="n"><b>${bags} 包</b></td></tr>`:''}
+  <tr><td>自攻螺絲（每片 ${f(num('spb'))} 支）</td><td class="n"><b>${boxes} 盒</b></td></tr>
+  <tr><td>天地槽固定釘（@${f(fs)} cm）</td><td class="n"><b>${fix} 支</b></td></tr></table>
+  <div class="note">面積法適合估價；鋪排法每道牆都用整片裁切、不扣門窗，適合保守叫料。</div></div>`;
+  $('out').innerHTML=h;
+  const it=[{n:'C型立柱 '+f(sl)+'cm',q:rs.bars.length,u:'支'},{n:'天地槽 '+f(tl)+'cm',q:rt.bars.length,u:'支'},...(rcb?[{n:'隔間加強橫柱 '+f(cbl)+'cm',q:rcb.bars.length,u:'支'}]:[]),{n:'隔間板 '+f(bw)+'×'+f(bl),q:boards,u:'片'}];
+  if(wool)it.push({n:'岩棉／隔音棉',q:bags,u:'包'});
+  it.push({n:'自攻螺絲',q:boxes,u:'盒'},{n:'天地槽固定釘',q:fix,u:'支'});
+  pub('wl','輕隔間牆',qP,it.filter(x=>x.q>0));
+}
+SIDS.concat(SCKS).forEach(i=>{$(i).addEventListener('input',calc);$(i).addEventListener('change',calc)});
+
+const DEF={};SIDS.forEach(i=>DEF[i]=$(i).value);SCKS.forEach(i=>DEF[i]=$(i).checked);
+(function(){
+  let st=null;try{st=JSON.parse(localStorage.getItem('wlState'))}catch(e){}
+  if(st&&Array.isArray(st.walls)&&st.walls.length){
+    SIDS.forEach(i=>{if(st.v&&st.v[i]!=null)$(i).value=st.v[i]});SCKS.forEach(i=>{if(st.c&&st.c[i]!=null)$(i).checked=st.c[i]});
+    $('bcustom').hidden=$('bp').value!=='c';
+    st.walls.forEach(w=>addWall(w));
+  }else addWall({name:'牆 1',L:360,H:270,ops:[{t:'門',w:90,h:210,x:30,y:0}]});
+  calc();
+})();
+let rsT=0;
+$('reset').onclick=()=>{
+  const b=$('reset');
+  if(!rsT){b.textContent='再按一次確認清除所有輸入';rsT=setTimeout(()=>{rsT=0;b.textContent='全部重設'},3000);return}
+  clearTimeout(rsT);rsT=0;b.textContent='全部重設';
+  SIDS.forEach(i=>$(i).value=DEF[i]);SCKS.forEach(i=>$(i).checked=DEF[i]);$('bcustom').hidden=true;
+  $('walls').innerHTML='';cnt=0;addWall({name:'牆 1',L:360,H:270,ops:[{t:'門',w:90,h:210,x:30,y:0}]});calc();
+};
+document.addEventListener('focusin',e=>{if(e.target.matches('input[type=number]'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
+
+(function(){const d=document.getElementById('help');try{if(!localStorage.getItem('help_wl')){d.open=true;localStorage.setItem('help_wl','1')}}catch(e){}})();
+<\/script>
+</body>
+</html>
+</script>
+<script type="text/plain" id="src-qt"><!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>報價與叫料</title>
+<style>
+[hidden]{display:none!important}
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--bd:#dfe3ea;--ac:#2b6cb0;--warn:#c05621;--ok:#1a7f4b}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b5;--bd:#2d3441;--ac:#63a4ee;--warn:#f6ad55;--ok:#4cc38a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:14px}
+h1{font-size:19px;margin:4px 0 12px}
+h2{font-size:15px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12.5px;color:var(--mut)}
+input{width:100%;margin-top:3px;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:16px}
+.src{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.src:last-child{border-bottom:0}
+.src input{width:22px;height:22px;margin:0;flex:none}
+.src .s{margin-left:auto;font-size:12.5px;color:var(--mut);text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 3px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap}
+td input{margin:0;padding:6px;font-size:16px;text-align:right;width:88px}
+.grp td{background:var(--bg);font-size:12.5px;color:var(--mut);font-weight:600}
+.tot{display:flex;justify-content:space-between;padding:5px 0;font-size:15px}
+.tot b{font-variant-numeric:tabular-nums}
+.grand{font-size:24px;font-weight:700;color:var(--ac);border-top:2px solid var(--bd);margin-top:6px;padding-top:8px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--tx)}
+.chk input{width:20px;height:20px;margin:0;flex:none}
+.btn{display:block;width:100%;padding:13px;font-size:16px;font-weight:600;border-radius:10px;border:1px solid var(--ac);background:var(--ac);color:#fff;margin-bottom:10px}
+.btn.o{background:transparent;color:var(--ac)}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px}
+.ok{color:var(--ok)}
+#copyBox{width:100%;margin-top:8px;font-size:13px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.ph{display:none}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .card{border:0;padding:6px 0;margin:0}
+  .noprint,.btn,#copyBox,#msg{display:none!important}
+  input{border:0;background:none;padding:0;color:#000}
+  td input{width:auto}
+  .ph{display:block}
+}
+details>summary{font-weight:600;cursor:pointer;list-style:none;font-size:15px}
+details>summary::before{content:'▸ '}details[open]>summary::before{content:'▾ '}
+.unit{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:13px;color:var(--mut)}.unit span{flex:1}
+.unit button{padding:6px 10px;font-size:13.5px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}.unit button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.sub{font-size:11.5px;color:var(--mut)}
+</style>
+</head>
+<body>
+<h1>報價與叫料</h1>
+<details class="card" id="help" style="padding:12px 14px"><summary>📖 使用說明</summary><ol style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6"><li style="margin-bottom:4px">先填工班名稱、電話（只要填一次），再填案名、地址。</li><li style="margin-bottom:4px">勾選要報價的工程，材料數量會從各頁自動帶入（已含損耗）。</li><li style="margin-bottom:4px">填單價與工資：天花板按坪、立面按尺。單價填過一次就會記住。</li><li style="margin-bottom:4px">按「複製叫料單」貼給材料行、「複製報價單」貼給業主，或存成 PDF。</li></ol><div style="font-size:12.5px;opacity:.7;margin-top:6px">所有輸入會自動存在這支手機／電腦上，關掉再開還在。</div></details>
+<div class="card"><h2>案場資料</h2>
+<div class="grid">
+<label>工班／公司<input id="co" placeholder="只要填一次"></label>
+<label>聯絡電話<input id="tel" type="tel" placeholder="只要填一次"></label>
+<label>業主／案名<input id="cust" placeholder="例：王先生 新莊"></label>
+<label>日期<input id="date" type="date"></label>
+</div>
+<label style="margin-top:10px">施工地址<input id="addr" placeholder="選填"></label>
+</div>
+
+<div class="card noprint"><h2>要納入的工程</h2><div id="srcs"></div>
+<div class="note">數量自動帶入明架、暗架、隔間牆三頁目前的計算結果（含損耗）。到各頁修改後，回來這裡就會更新。</div></div>
+
+<div id="body"></div>
+
+<div class="noprint">
+<button class="btn" id="cpOrder">📋 複製叫料單（給材料行）</button>
+<button class="btn o" id="cpQuote">📋 複製報價單（給業主）</button>
+<button class="btn o" id="print">🖨 列印／存成 PDF</button>
+<div id="msg" class="note ok"></div>
+<textarea id="copyBox" rows="8" hidden></textarea>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const SRC=[['mj','明架天花板'],['an','暗架天花板'],['wl','輕隔間牆']];
+const PING=3.30579,both=a=>a.toFixed(2)+' 坪／'+(a*PING).toFixed(2)+' m²';
+const U=()=>Q.unit==='m2'?{k:'@m2',n:'m²',q:a=>a*PING}:{k:'',n:'坪',q:a=>a};
+const money=n=>'$'+Math.round(n).toLocaleString('zh-TW');
+let Q={inc:null,price:{},labor:{},other:'',otherName:'',tax:false,cust:'',addr:'',date:''};
+try{Q=Object.assign(Q,JSON.parse(localStorage.getItem('qtState'))||{})}catch(e){}
+const saveQ=()=>{try{localStorage.setItem('qtState',JSON.stringify(Q))}catch(e){}};
+function getB(k){let d=null;try{d=parent.BOM&&parent.BOM[k]}catch(e){}if(!d)try{d=JSON.parse(localStorage.getItem('bom_'+k))}catch(e){}return d}
+if(!Q.date)Q.date=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+['co','tel','cust','addr','date'].forEach(k=>{$(k).value=Q[k]||'';$(k).addEventListener('input',()=>{Q[k]=$(k).value;saveQ()})});
+
+let cur=[];// [{k,label,area,items}]
+function refresh(){
+  if(!Q.touched){let lt=null;try{lt=parent.lastTool||localStorage.getItem('lastTool')}catch(e){}Q.inc={};Q.inc[lt||'mj']=true}
+  const B={};SRC.forEach(([k])=>B[k]=getB(k));
+  $('srcs').innerHTML=SRC.map(([k,nm])=>{const b=B[k],has=b&&b.items&&b.items.length;
+    return `<label class="src"><input type="checkbox" data-k="${k}" ${Q.inc[k]&&has?'checked':''} ${has?'':'disabled'}>${nm}<span class="s">${has?both(b.area)+'・'+b.items.length+' 項材料':'尚無資料'}</span></label>`}).join('');
+  $('srcs').querySelectorAll('input').forEach(c=>c.onchange=()=>{Q.touched=true;Q.inc[c.dataset.k]=c.checked;saveQ();refresh()});
+  cur=SRC.filter(([k])=>Q.inc[k]&&B[k]&&B[k].items&&B[k].items.length).map(([k,nm])=>Object.assign({},B[k],{k,label:nm}));
+  if(!cur.length){$('body').innerHTML='<div class="card note" style="margin-top:0">請勾選至少一項工程。若顯示「尚無資料」，先到該頁輸入尺寸。</div>';return}
+  let h='<div class="card"><h2>材料</h2><table><tr><th>品名</th><th class="n">數量</th><th class="n">單價</th><th class="n">小計</th></tr>';
+  cur.forEach(s=>{
+    if(cur.length>1)h+=`<tr class="grp"><td colspan="4">${s.label}</td></tr>`;
+    s.items.forEach((it,i)=>{h+=`<tr><td>${esc(it.n)}</td><td class="n">${it.q} ${it.u}</td><td class="n"><input type="number" inputmode="decimal" data-p="${esc(it.n)}" value="${Q.price[it.n]??''}" placeholder="0"></td><td class="n" id="st-${s.k}-${i}"></td></tr>`});
+  });
+  h+='</table><div class="note noprint">單價只要填一次，之後同品名會自動帶入。</div></div>';
+  h+='<div class="card"><h2>工資</h2><div class="unit noprint"><span>天花板工資單位</span><button data-u="ping" class="'+(Q.unit!=='m2'?'on':'')+'">每坪</button><button data-u="m2" class="'+(Q.unit==='m2'?'on':'')+'">每平方公尺</button></div><div class="note noprint" style="margin:0 0 6px">立面／高低差按尺計。</div><table><tr><th>項目</th><th class="n">數量</th><th class="n">單價</th><th class="n">小計</th></tr>';
+  const u=U();cur.forEach(s=>{const lk=s.k+u.k,alt=Q.unit==='m2'?s.area.toFixed(2)+' 坪':(s.area*PING).toFixed(2)+' m²';h+=`<tr><td>${s.label}</td><td class="n">${u.q(s.area).toFixed(2)} ${u.n}<div class="sub">${alt}</div></td><td class="n"><input type="number" inputmode="decimal" data-l="${lk}" value="${Q.labor[lk]??''}" placeholder="每${u.n}"></td><td class="n" id="lt-${s.k}"></td></tr>`;
+    (s.extra||[]).forEach((e,i)=>{const lk=s.k+':'+e.n;h+=`<tr><td>${esc(e.n)}</td><td class="n">${e.q} ${e.u}</td><td class="n"><input type="number" inputmode="decimal" data-l="${esc(lk)}" value="${Q.labor[lk]??''}" placeholder="0"></td><td class="n" id="lx-${s.k}-${i}"></td></tr>`});});
+  h+='</table></div>';
+  h+=`<div class="card"><h2>其他與合計</h2><div class="grid"><label>其他費用項目<input id="oN" value="${esc(Q.otherName||'')}" placeholder="例：搬運、清運"></label><label>金額<input id="oV" type="number" inputmode="decimal" value="${Q.other||''}" placeholder="0"></label></div>
+  <label class="chk noprint"><input id="tax" type="checkbox" ${Q.tax?'checked':''}>加計營業稅 5%</label>
+  <div style="margin-top:10px" id="tots"></div></div>`;
+  $('body').innerHTML=h;
+  $('body').querySelectorAll('[data-p]').forEach(i=>i.addEventListener('input',()=>{const v=i.value;if(v==='')delete Q.price[i.dataset.p];else Q.price[i.dataset.p]=+v;
+    $('body').querySelectorAll('[data-p]').forEach(o=>{if(o!==i&&o.dataset.p===i.dataset.p)o.value=v});saveQ();totals()}));
+  $('body').querySelectorAll('[data-l]').forEach(i=>i.addEventListener('input',()=>{Q.labor[i.dataset.l]=i.value===''?'':+i.value;saveQ();totals()}));
+  $('body').querySelectorAll('.unit button').forEach(b=>b.onclick=()=>{Q.unit=b.dataset.u;saveQ();refresh()});
+  $('oN').addEventListener('input',()=>{Q.otherName=$('oN').value;saveQ()});
+  $('oV').addEventListener('input',()=>{Q.other=$('oV').value;saveQ();totals()});
+  $('tax').addEventListener('change',()=>{Q.tax=$('tax').checked;saveQ();totals()});
+  totals();
+}
+function calcT(){
+  let mat=0,lab=0;
+  cur.forEach(s=>{s.items.forEach(it=>mat+=it.q*(+Q.price[it.n]||0));lab+=U().q(s.area)*(+Q.labor[s.k+U().k]||0);(s.extra||[]).forEach(e=>lab+=e.q*(+Q.labor[s.k+':'+e.n]||0))});
+  const oth=+Q.other||0,sub=mat+lab+oth,tax=Q.tax?Math.round(sub*0.05):0;
+  return {mat,lab,oth,sub,tax,all:sub+tax};
+}
+function totals(){
+  cur.forEach(s=>{s.items.forEach((it,i)=>{const e=$('st-'+s.k+'-'+i);if(e)e.textContent=Q.price[it.n]?money(it.q*Q.price[it.n]):'—'});
+    const e=$('lt-'+s.k),lp=+Q.labor[s.k+U().k]||0;if(e)e.textContent=lp?money(U().q(s.area)*lp):'—';
+    (s.extra||[]).forEach((x,i)=>{const el=$('lx-'+s.k+'-'+i),pr=+Q.labor[s.k+':'+x.n]||0;if(el)el.textContent=pr?money(x.q*pr):'—'})});
+  const t=calcT();
+  $('tots').innerHTML=`<div class="tot"><span>材料費</span><b>${money(t.mat)}</b></div><div class="tot"><span>工資</span><b>${money(t.lab)}</b></div>`+
+    (t.oth?`<div class="tot"><span>${esc(Q.otherName||'其他費用')}</span><b>${money(t.oth)}</b></div>`:'')+
+    (Q.tax?`<div class="tot"><span>未稅小計</span><b>${money(t.sub)}</b></div><div class="tot"><span>營業稅 5%</span><b>${money(t.tax)}</b></div>`:'')+
+    `<div class="tot grand"><span>總計${Q.tax?'（含稅）':''}</span><b>${money(t.all)}</b></div>`;
+}
+function head(title){return [title,Q.co&&(Q.co+(Q.tel?'　'+Q.tel:'')),Q.cust&&('案名：'+Q.cust),Q.addr&&('地址：'+Q.addr),'日期：'+Q.date].filter(Boolean).join('\n')}
+function orderText(){
+  const m=new Map();
+  cur.forEach(s=>s.items.forEach(it=>{const k=it.n+'|'+it.u;m.set(k,{n:it.n,u:it.u,q:(m.get(k)?.q||0)+it.q})}));
+  return head('【叫料單】')+'\n\n'+[...m.values()].map(x=>`・${x.n} × ${x.q} ${x.u}`).join('\n');
+}
+function quoteText(){
+  const t=calcT();let s=head('【報價單】')+'\n';
+  cur.forEach(x=>{s+=`\n▍${x.label}　${both(x.area)}\n`;
+    x.items.forEach(it=>{const p=+Q.price[it.n]||0;s+=`・${it.n} ${it.q}${it.u}`+(p?` × ${money(p)} = ${money(it.q*p)}`:'')+'\n'});
+    const u=U(),l=+Q.labor[x.k+u.k]||0;if(l)s+=`・工資 ${u.q(x.area).toFixed(2)} ${u.n} × ${money(l)} = ${money(u.q(x.area)*l)}\n`;
+    (x.extra||[]).forEach(e=>{const p=+Q.labor[x.k+':'+e.n]||0;s+=`・${e.n} ${e.q}${e.u}`+(p?` × ${money(p)} = ${money(e.q*p)}`:'')+'\n'});});
+  s+=`\n材料費 ${money(t.mat)}\n工資 ${money(t.lab)}\n`;
+  if(t.oth)s+=`${Q.otherName||'其他費用'} ${money(t.oth)}\n`;
+  if(Q.tax)s+=`未稅小計 ${money(t.sub)}\n營業稅 5% ${money(t.tax)}\n`;
+  return s+`總計${Q.tax?'（含稅）':''} ${money(t.all)}`;
+}
+async function copy(txt,what){
+  if(!cur.length){$('msg').textContent='請先勾選要納入的工程。';return}
+  $('copyBox').hidden=true;
+  try{await navigator.clipboard.writeText(txt);$('msg').textContent='已複製'+what+'，可直接貼到 LINE。'}
+  catch(e){$('copyBox').hidden=false;$('copyBox').value=txt;$('copyBox').select();$('msg').textContent='無法自動複製，請手動全選下方文字複製。'}
+}
+$('cpOrder').onclick=()=>copy(orderText(),'叫料單');
+$('cpQuote').onclick=()=>copy(quoteText(),'報價單');
+$('print').onclick=()=>{try{window.print()}catch(e){}};
+window.refresh=refresh;
+window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('bom_'))refresh()});
+refresh();
+
+(function(){const d=document.getElementById('help');try{if(!localStorage.getItem('help_qt')){d.open=true;localStorage.setItem('help_qt','1')}}catch(e){}})();
 <\/script>
 </body>
 </html>
 </script>
 <script>
 (function(){
-  var loaded={},cur=null;
+  var K=['mj','an','wl','qt'],loaded={},cur=null,qtT=0;
+  window.BOM=window.BOM||{};
   function src(k){return document.getElementById('src-'+k).textContent.replace(/<\\\/script>/g,'<'+'/script>')}
   function fit(f){
-    try{var d=f.contentDocument;if(!d||!d.documentElement)return;
+    try{var d=f.contentDocument;if(!d||!d.documentElement||!f.classList.contains('on'))return;
       f.style.height=Math.ceil(d.documentElement.getBoundingClientRect().height)+'px'}catch(e){}
   }
+  function refreshQt(){try{var w=document.getElementById('f-qt').contentWindow;w&&w.refresh&&w.refresh()}catch(e){}}
+  window.onBOM=function(){clearTimeout(qtT);qtT=setTimeout(refreshQt,300)};
   function load(k){
     var f=document.getElementById('f-'+k);
     if(loaded[k])return f;
@@ -779,21 +1472,24 @@ $('impGo').onclick=()=>{
   }
   function show(k){
     cur=k;
-    ['mj','an'].forEach(function(x){
+    K.forEach(function(x){
       document.getElementById('t-'+x).classList.toggle('on',x===k);
       document.getElementById('f-'+x).classList.toggle('on',x===k);
     });
+    if(k!=='qt'){window.lastTool=k;try{localStorage.setItem('lastTool',k)}catch(e){}}
     var f=load(k);fit(f);
+    if(k==='qt')refreshQt();
     try{localStorage.setItem('ceilingTab',k)}catch(e){}
     try{history.replaceState(null,'','#'+k)}catch(e){}
     window.scrollTo(0,0);
   }
-  document.getElementById('t-mj').onclick=function(){show('mj')};
-  document.getElementById('t-an').onclick=function(){show('an')};
+  K.forEach(function(k){document.getElementById('t-'+k).onclick=function(){show(k)}});
   window.addEventListener('resize',function(){if(cur)fit(document.getElementById('f-'+cur))});
   var h=(location.hash||'').replace('#','');
   var s=null;try{s=localStorage.getItem('ceilingTab')}catch(e){}
-  show(h==='an'||h==='mj'?h:(s==='an'||s==='mj'?s:'mj'));
+  show(K.indexOf(h)>=0?h:(K.indexOf(s)>=0?s:'mj'));
+  K.forEach(load);
+  if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
 })();
 </script>
 </body>
